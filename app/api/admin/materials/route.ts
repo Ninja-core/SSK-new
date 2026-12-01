@@ -1,21 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerStorage, getServerFirestore, FieldValue, STORAGE_BUCKET } from '@/lib/firebase-server'
+import { verifyAdminRequest } from '@/lib/admin-auth'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60 // 60 seconds max execution time for file uploads
 
-// Helper: Verify admin authorization from session cookie or header
-function isAuthorizedAdmin(req: NextRequest): { authorized: boolean; adminId: string } {
-  const sessionCookie = req.cookies.get('ssk_admin_logged_in')?.value
-  const adminHeader = req.headers.get('x-admin-user') || req.headers.get('x-admin-id')
-
-  if (sessionCookie === 'true' || adminHeader) {
+// Helper: Verify admin authorization from signed HttpOnly session cookie
+async function isAuthorizedAdmin(req: NextRequest): Promise<{ authorized: boolean; adminId: string }> {
+  const auth = await verifyAdminRequest(req)
+  if (auth.authorized && auth.session) {
     return {
       authorized: true,
-      adminId: adminHeader || 'admin',
+      adminId: auth.session.userId,
     }
   }
-
   return { authorized: false, adminId: '' }
 }
 
@@ -44,7 +42,7 @@ function sanitizePathSegment(str: string): string {
  */
 export async function GET(req: NextRequest) {
   try {
-    const auth = isAuthorizedAdmin(req)
+    const auth = await isAuthorizedAdmin(req)
     if (!auth.authorized) {
       return NextResponse.json({ success: false, error: 'Unauthorized: Admin session required' }, { status: 401 })
     }
@@ -78,7 +76,7 @@ export async function GET(req: NextRequest) {
  */
 export async function POST(req: NextRequest) {
   try {
-    const auth = isAuthorizedAdmin(req)
+    const auth = await isAuthorizedAdmin(req)
     if (!auth.authorized) {
       return NextResponse.json({ success: false, error: 'Unauthorized: Admin session required' }, { status: 401 })
     }
@@ -222,7 +220,7 @@ export async function POST(req: NextRequest) {
  */
 export async function DELETE(req: NextRequest) {
   try {
-    const auth = isAuthorizedAdmin(req)
+    const auth = await isAuthorizedAdmin(req)
     if (!auth.authorized) {
       return NextResponse.json({ success: false, error: 'Unauthorized: Admin session required' }, { status: 401 })
     }

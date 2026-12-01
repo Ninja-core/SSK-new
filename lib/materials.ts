@@ -176,8 +176,8 @@ export const studyMaterials: StudyMaterial[] = [
 ]
 
 export const razorpayConfig = {
-  // Official SSK Coaching Classes payment profile link provided by user
-  paymentProfileUrl: 'https://razorpay.me/@sskcoaching',
+  // Payment URLs are configured per course directly from the Admin Dashboard (no hardcoded URLs)
+  paymentProfileUrl: '',
   // Demo amount configured as ₹1 strictly per user instruction
   demoAmount: 1,
   currency: 'INR',

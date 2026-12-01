@@ -1,14 +1,52 @@
 rules_version = '2';
 
+// ===============================================================
+// Assumed Data Model (Server-Gateway Only Architecture)
+// ===============================================================
+// All Firestore reads and writes execute exclusively through
+// authenticated Next.js Server Route Handlers using Firebase Admin /
+// Google Cloud SDK (`lib/firebase-server.ts`), where signed HttpOnly
+// admin session verification (`lib/admin-auth.ts`) and public
+// `published == true` filtering are enforced.
+//
+// Collections:
+//   - courses/{courseId} (title, pricing, paymentUrl, chapters, published, status)
+//   - courses/{courseId}/contents/{contentId} (videos, PDFs, Storage paths, order)
+//   - tests/{testId} (test series metadata)
+//   - adminUsers/{userId} (admin profile & salted scrypt passwordHash)
+//   - settings/{docId} (initialization/seed markers)
+//   - studyMaterials/{docId} (legacy study material metadata)
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Protected admin collection: student notes & study materials
-    // All modifications and reads must pass through the verified admin server gateway
+    // Explicit lockdown on all direct client SDK reads/writes.
+    // All access must pass through verified Next.js server API routes.
+    match /adminUsers/{document=**} {
+      allow read, write: if false;
+    }
+
+    match /courses/{courseId} {
+      allow read, write: if false;
+
+      match /contents/{contentId} {
+        allow read, write: if false;
+      }
+    }
+
+    match /tests/{document=**} {
+      allow read, write: if false;
+    }
+
     match /studyMaterials/{document=**} {
       allow read, write: if false;
     }
 
-    // Default lockdown for all other documents
+    match /settings/{document=**} {
+      allow read, write: if false;
+    }
+
+    // Default deny for all other documents
     match /{document=**} {
       allow read, write: if false;
     }

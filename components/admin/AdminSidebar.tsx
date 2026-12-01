@@ -5,28 +5,14 @@ import { AdminUser } from '@/services/authService'
 import {
   LayoutDashboard,
   BookOpen,
-  Video,
-  FileText,
   FileCheck2,
-  Users,
-  Sliders,
-  ShieldAlert,
   UserCheck,
   LogOut,
   X,
   ChevronRight,
 } from 'lucide-react'
 
-export type AdminTab =
-  | 'dashboard'
-  | 'courses'
-  | 'videos'
-  | 'documents'
-  | 'tests'
-  | 'enquiries'
-  | 'website'
-  | 'accounts'
-  | 'profile'
+export type AdminTab = 'dashboard' | 'courses' | 'tests' | 'profile'
 
 interface AdminSidebarProps {
   currentTab: AdminTab
@@ -35,8 +21,6 @@ interface AdminSidebarProps {
   onLogout: () => void
   mobileOpen: boolean
   onCloseMobile: () => void
-  enquiriesBadge?: number
-  pendingChangesCount?: number
 }
 
 export function AdminSidebar({
@@ -46,36 +30,15 @@ export function AdminSidebar({
   onLogout,
   mobileOpen,
   onCloseMobile,
-  enquiriesBadge = 0,
-  pendingChangesCount = 0,
 }: AdminSidebarProps) {
   const navItems: Array<{
     id: AdminTab
     label: string
     icon: React.ComponentType<{ className?: string }>
-    badge?: string | number
-    badgeColor?: string
   }> = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'courses', label: 'Courses & Prices', icon: BookOpen },
-    { id: 'videos', label: 'Video Lectures', icon: Video },
-    { id: 'documents', label: 'PDFs, Notes & DPPs', icon: FileText },
     { id: 'tests', label: 'Test Series', icon: FileCheck2 },
-    {
-      id: 'enquiries',
-      label: 'Students & Enquiries',
-      icon: Users,
-      badge: enquiriesBadge > 0 ? enquiriesBadge : undefined,
-      badgeColor: 'bg-[#E8A33D] text-[#13321F]',
-    },
-    {
-      id: 'website',
-      label: 'Banners & Website Text',
-      icon: Sliders,
-      badge: pendingChangesCount > 0 ? `${pendingChangesCount} unsaved` : undefined,
-      badgeColor: 'bg-amber-400/20 text-amber-200 border border-amber-400/30',
-    },
-    { id: 'accounts', label: 'Admin Accounts', icon: ShieldAlert },
     { id: 'profile', label: 'My Profile', icon: UserCheck },
   ]
 
@@ -86,7 +49,6 @@ export function AdminSidebar({
 
   const sidebarContent = (
     <div className="flex flex-col h-full bg-[#13321F] text-[#FAF5EC] border-r border-[#1F5A3A]/60">
-      {/* Brand Header */}
       <div className="p-5 border-b border-[#1F5A3A]/70 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="size-10 rounded-xl bg-white/10 p-1.5 border border-white/20 flex items-center justify-center shadow-xs">
@@ -107,7 +69,6 @@ export function AdminSidebar({
           </div>
         </div>
 
-        {/* Mobile close button */}
         <button
           onClick={onCloseMobile}
           className="lg:hidden p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition cursor-pointer"
@@ -117,7 +78,6 @@ export function AdminSidebar({
         </button>
       </div>
 
-      {/* Navigation Links */}
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5" aria-label="Admin Navigation">
         {navItems.map((item) => {
           const Icon = item.icon
@@ -140,22 +100,11 @@ export function AdminSidebar({
                 />
                 <span className="truncate">{item.label}</span>
               </div>
-
-              {item.badge && (
-                <span
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                    item.badgeColor || 'bg-white/20 text-white'
-                  }`}
-                >
-                  {item.badge}
-                </span>
-              )}
             </button>
           )
         })}
       </nav>
 
-      {/* Bottom User Profile Card & Logout */}
       <div className="p-3 border-t border-[#1F5A3A]/70 bg-[#0E2617]/70">
         <button
           onClick={() => handleNavClick('profile')}
@@ -201,20 +150,16 @@ export function AdminSidebar({
 
   return (
     <>
-      {/* Desktop Persistent Sidebar (256px) */}
       <aside className="hidden lg:block w-64 shrink-0 h-screen sticky top-0 z-30">
         {sidebarContent}
       </aside>
 
-      {/* Mobile Slide-in Drawer with Backdrop */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
-          {/* Backdrop blur */}
           <div
             className="fixed inset-0 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
             onClick={onCloseMobile}
           />
-          {/* Drawer content */}
           <div className="relative w-72 max-w-[85vw] h-full shadow-2xl animate-in slide-in-from-left duration-200 z-10">
             {sidebarContent}
           </div>

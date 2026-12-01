@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { studyMaterials, razorpayConfig } from '@/lib/materials'
+import { studyMaterials } from '@/lib/materials'
+import { getCourseById } from '@/lib/courses-server'
 
 export async function POST(req: NextRequest) {
   try {
@@ -62,6 +63,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Demonstration fallback when Razorpay credentials are not yet entered in .env.local
+    const course = await getCourseById(material.courseId, { includeDrafts: false, includeContents: false }).catch(() => null)
     const demoOrderId = `order_demo_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
     return NextResponse.json({
       success: true,
@@ -70,7 +72,7 @@ export async function POST(req: NextRequest) {
       amount: amountInPaise,
       currency: 'INR',
       keyId: keyId || 'rzp_demo_ssk',
-      paymentProfileUrl: razorpayConfig.paymentProfileUrl,
+      paymentProfileUrl: course?.paymentUrl || '',
       material: {
         id: material.id,
         title: material.title,

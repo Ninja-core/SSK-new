@@ -21,13 +21,14 @@ import {
   KeyRound,
   Check,
 } from 'lucide-react'
-import { studyMaterials, StudyMaterial, razorpayConfig } from '@/lib/materials'
+import { studyMaterials, StudyMaterial } from '@/lib/materials'
 
 interface CourseStudyMaterialSectionProps {
   selectedCourseId: string
   onSelectCourse?: (courseId: string) => void
   hideCourseTabs?: boolean
   courseTitle?: string
+  paymentUrl?: string
 }
 
 type PaymentUiState = 'locked' | 'pending' | 'verified' | 'failed'
@@ -37,6 +38,7 @@ export function CourseStudyMaterialSection({
   onSelectCourse,
   hideCourseTabs = false,
   courseTitle,
+  paymentUrl = '',
 }: CourseStudyMaterialSectionProps) {
   const initialMaterial =
     studyMaterials.find((m) => m.courseId === selectedCourseId) || studyMaterials[0]
@@ -212,10 +214,12 @@ export function CourseStudyMaterialSection({
         // silent
       }
 
-      // Direct redirection to the exact Razorpay link: https://razorpay.me/@sskcoaching
-      // We open it in a new window/tab so the student's status-waiting page remains open!
-      const paymentUrl = data.paymentUrl || razorpayConfig.paymentProfileUrl
-      window.open(paymentUrl, '_blank', 'noopener,noreferrer')
+      // Direct redirection to the course-specific payment link configured by the admin
+      const resolvedPaymentUrl = data.paymentUrl || paymentUrl
+      if (!resolvedPaymentUrl) {
+        throw new Error('Payment link is not configured for this course yet.')
+      }
+      window.open(resolvedPaymentUrl, '_blank', 'noopener,noreferrer')
     } catch (err: any) {
       setPaymentStatus('failed')
       setErrorMessage(err.message || 'Payment initiation failed. Please try again.')
@@ -461,29 +465,37 @@ export function CourseStudyMaterialSection({
 
                 {/* Prominent Payment Button */}
                 <div className="mt-7 flex flex-col items-center gap-2 max-w-md mx-auto">
-                  <button
-                    onClick={handlePayButtonClick}
-                    disabled={isInitiating}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#12372A] hover:bg-[#1C4B3A] py-3.5 px-6 text-sm font-bold uppercase tracking-wider text-[#FAF5EC] shadow-md transition-all hover:shadow-lg active:scale-98 disabled:opacity-75"
-                  >
-                    {isInitiating ? (
-                      <>
-                        <RefreshCw className="size-4 animate-spin" />
-                        <span>Connecting to Razorpay...</span>
-                      </>
-                    ) : (
-                      <>
-                        <CreditCard className="size-4 text-[#E8A33D]" />
-                        <span>Pay ₹{activeMaterial.demoPrice} to Unlock PDF</span>
-                        <ArrowRight className="size-4" />
-                      </>
-                    )}
-                  </button>
+                  {paymentUrl ? (
+                    <>
+                      <button
+                        onClick={handlePayButtonClick}
+                        disabled={isInitiating}
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#12372A] hover:bg-[#1C4B3A] py-3.5 px-6 text-sm font-bold uppercase tracking-wider text-[#FAF5EC] shadow-md transition-all hover:shadow-lg active:scale-98 disabled:opacity-75"
+                      >
+                        {isInitiating ? (
+                          <>
+                            <RefreshCw className="size-4 animate-spin" />
+                            <span>Connecting to Payment Link...</span>
+                          </>
+                        ) : (
+                          <>
+                            <CreditCard className="size-4 text-[#E8A33D]" />
+                            <span>Pay ₹{activeMaterial.demoPrice} to Unlock PDF</span>
+                            <ArrowRight className="size-4" />
+                          </>
+                        )}
+                      </button>
 
-                  <div className="flex items-center gap-1.5 text-[11px] text-[#68675D]">
-                    <ShieldCheck className="size-3.5 text-emerald-600" />
-                    <span>Redirects to Razorpay: razorpay.me/@sskcoaching</span>
-                  </div>
+                      <div className="flex items-center gap-1.5 text-[11px] text-[#68675D]">
+                        <ShieldCheck className="size-3.5 text-emerald-600" />
+                        <span>Redirects to official course payment link</span>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="w-full rounded-xl border border-[#DED5C5] bg-white px-4 py-3 text-xs font-semibold text-[#68675D]">
+                      Payment link has not been configured for this course yet. Please contact the institute to unlock.
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -518,15 +530,17 @@ export function CourseStudyMaterialSection({
                     <span>{isCheckingStatus ? 'Checking Status...' : 'Check Status'}</span>
                   </button>
 
-                  <a
-                    href={razorpayConfig.paymentProfileUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-amber-300 bg-white px-5 py-2.5 text-xs sm:text-sm font-bold text-amber-900 hover:bg-amber-100/50 transition shadow-2xs"
-                  >
-                    <span>Re-open Razorpay Link</span>
-                    <ExternalLink className="size-3.5" />
-                  </a>
+                  {paymentUrl && (
+                    <a
+                      href={paymentUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-amber-300 bg-white px-5 py-2.5 text-xs sm:text-sm font-bold text-amber-900 hover:bg-amber-100/50 transition shadow-2xs"
+                    >
+                      <span>Re-open Payment Link</span>
+                      <ExternalLink className="size-3.5" />
+                    </a>
+                  )}
 
                   <button
                     onClick={handleResetPayment}

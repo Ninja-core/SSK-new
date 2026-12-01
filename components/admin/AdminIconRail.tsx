@@ -5,12 +5,7 @@ import { AdminTab } from './AdminSidebar'
 import {
   LayoutDashboard,
   BookOpen,
-  Video,
-  FileText,
   FileCheck2,
-  Users,
-  Sliders,
-  ShieldAlert,
   UserCheck,
   LogOut,
   X,
@@ -20,7 +15,6 @@ interface AdminIconRailProps {
   currentTab: AdminTab
   onSelectTab: (tab: AdminTab) => void
   onLogout: () => void
-  newEnquiriesCount: number
   mobileOpen?: boolean
   onCloseMobile?: () => void
 }
@@ -29,7 +23,6 @@ export function AdminIconRail({
   currentTab,
   onSelectTab,
   onLogout,
-  newEnquiriesCount,
   mobileOpen = false,
   onCloseMobile,
 }: AdminIconRailProps) {
@@ -37,26 +30,16 @@ export function AdminIconRail({
     id: AdminTab
     label: string
     icon: React.ComponentType<{ className?: string }>
-    hasBadge?: boolean
   }> = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'courses', label: 'Courses & Prices', icon: BookOpen },
-    { id: 'videos', label: 'Video Lectures', icon: Video },
-    { id: 'documents', label: 'PDFs, Notes & DPPs', icon: FileText },
     { id: 'tests', label: 'Test Series', icon: FileCheck2 },
-    { id: 'enquiries', label: 'Students & Enquiries', icon: Users },
-    { id: 'website', label: 'Banners & Website Text', icon: Sliders },
-    { id: 'accounts', label: 'Admin Accounts', icon: ShieldAlert },
     { id: 'profile', label: 'My Profile', icon: UserCheck },
   ]
 
   return (
     <>
-      {/* ============================================================= */}
-      {/* DESKTOP: Static Forest Green Capsule Rail                     */}
-      {/* Permanently expanded at a clean fixed width (~214px)          */}
-      {/* No hover collapse/expand, no layout shift or jitter           */}
-      {/* ============================================================= */}
+      {/* DESKTOP: Static Forest Green Capsule Rail */}
       <aside
         className="hidden lg:flex fixed left-4 xl:left-5 top-20 bottom-6 z-40 w-[214px] rounded-[28px] bg-[#13321F] text-white flex-col justify-between py-5 px-3 border border-[#1F5A3A]/80 shadow-[0_16px_40px_rgba(19,50,31,0.28)]"
         aria-label="Admin Navigation Rail"
@@ -74,8 +57,8 @@ export function AdminIconRail({
           </div>
         </div>
 
-        {/* Middle: Navigation Items */}
-        <div className="flex-1 flex flex-col justify-center gap-1 w-full py-3 overflow-y-auto overflow-x-hidden scrollbar-none">
+        {/* Middle: 4 Core Navigation Items */}
+        <div className="flex-1 flex flex-col justify-start gap-1.5 w-full py-4 overflow-y-auto overflow-x-hidden scrollbar-none">
           {railItems.map((item) => {
             const Icon = item.icon
             const isActive = currentTab === item.id
@@ -84,14 +67,13 @@ export function AdminIconRail({
               <button
                 key={item.id}
                 onClick={() => onSelectTab(item.id)}
-                className={`w-full flex items-center h-10 rounded-2xl transition-all duration-150 cursor-pointer relative px-2 ${
+                className={`w-full flex items-center h-11 rounded-2xl transition-all duration-150 cursor-pointer relative px-2 ${
                   isActive
-                    ? 'bg-white/10 text-white shadow-xs'
+                    ? 'bg-white/12 text-white shadow-xs border border-[#E8A33D]/25'
                     : 'text-white/75 hover:bg-white/5 hover:text-white'
                 }`}
                 aria-label={item.label}
               >
-                {/* Fixed-width Icon container */}
                 <div
                   className={`size-8 rounded-xl flex items-center justify-center shrink-0 transition-all duration-150 relative ${
                     isActive
@@ -102,7 +84,6 @@ export function AdminIconRail({
                   <Icon className="size-4" />
                 </div>
 
-                {/* Permanent Feature Label */}
                 <span
                   className={`ml-2.5 text-xs font-bold whitespace-nowrap overflow-hidden text-ellipsis text-left flex-1 min-w-0 ${
                     isActive ? 'text-[#E8A33D]' : 'text-white'
@@ -110,13 +91,6 @@ export function AdminIconRail({
                 >
                   {item.label}
                 </span>
-
-                {/* Badge if any */}
-                {item.hasBadge && (
-                  <span className="ml-1.5 px-1.5 py-0.5 rounded-full bg-[#E8A33D] text-[#13321F] text-[9px] font-black shrink-0">
-                    New
-                  </span>
-                )}
               </button>
             )
           })}
@@ -139,22 +113,17 @@ export function AdminIconRail({
         </div>
       </aside>
 
-      {/* ============================================================= */}
-      {/* MOBILE: Navigation Drawer with Smooth Slide-in & Backdrop     */}
-      {/* ============================================================= */}
+      {/* MOBILE: Navigation Drawer */}
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
-          {/* Backdrop Blur Overlay */}
           <div
             className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity duration-300"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
 
-          {/* Slide-in Drawer */}
           <div className="relative w-72 max-w-[85vw] h-full bg-[#13321F] text-white flex flex-col justify-between p-5 shadow-2xl z-10 border-r border-[#1F5A3A] animate-in slide-in-from-left duration-300">
             <div>
-              {/* Header with Logo, Name & Close Button */}
               <div className="flex items-center justify-between pb-4 border-b border-white/10">
                 <div className="flex items-center gap-3">
                   <div className="size-9 rounded-2xl bg-white/10 p-1.5 flex items-center justify-center border border-white/20">
@@ -177,7 +146,6 @@ export function AdminIconRail({
                 </button>
               </div>
 
-              {/* Navigation Items List with Feature Names */}
               <nav className="mt-5 space-y-1.5 overflow-y-auto max-h-[calc(100vh-220px)] pr-1">
                 {railItems.map((item) => {
                   const Icon = item.icon
@@ -198,20 +166,12 @@ export function AdminIconRail({
                     >
                       <Icon className={`size-4.5 ${isActive ? 'text-[#13321F]' : 'text-white/90'}`} />
                       <span className="flex-1">{item.label}</span>
-                      {item.hasBadge && (
-                        <span
-                          className={`size-2 rounded-full ${
-                            isActive ? 'bg-[#13321F]' : 'bg-[#E8A33D]'
-                          }`}
-                        />
-                      )}
                     </button>
                   )
                 })}
               </nav>
             </div>
 
-            {/* Bottom Sign Out */}
             <div className="pt-4 border-t border-white/10">
               <button
                 onClick={() => {

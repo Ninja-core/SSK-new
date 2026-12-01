@@ -1,18 +1,21 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { authService, AdminUser } from '@/services/authService'
 import { useToast } from '../ToastContext'
 import {
   UserCheck,
   KeyRound,
   ShieldCheck,
+  ShieldAlert,
   Eye,
   EyeOff,
   CheckCircle2,
   AlertCircle,
-  Camera,
   Lock,
+  Globe,
+  Database,
+  Server,
 } from 'lucide-react'
 
 interface MyProfileViewProps {
@@ -41,6 +44,14 @@ export function MyProfileView({ currentUser, onProfileUpdated }: MyProfileViewPr
   const [savingPassword, setSavingPassword] = useState(false)
   const [passwordError, setPasswordError] = useState<string | null>(null)
   const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null)
+
+  // Live transport protocol detection
+  const [isHttps, setIsHttps] = useState(false)
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setIsHttps(window.location.protocol === 'https:')
+    }
+  }, [])
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -98,7 +109,6 @@ export function MyProfileView({ currentUser, onProfileUpdated }: MyProfileViewPr
         setNewPassword('')
         setConfirmPassword('')
 
-        // Fetch refreshed user object to clear isDefaultPassword flag
         const refreshed = authService.getCurrentUser()
         if (refreshed) {
           onProfileUpdated(refreshed)
@@ -118,22 +128,79 @@ export function MyProfileView({ currentUser, onProfileUpdated }: MyProfileViewPr
     'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
   ]
 
+  const securityChecks = [
+    {
+      icon: Globe,
+      title: 'TLS / SSL Transport Encryption & HSTS',
+      status: isHttps ? 'HTTPS Active' : 'Enforced in Production',
+      detail: isHttps
+        ? 'Your connection is encrypted with TLS/SSL and Strict-Transport-Security headers.'
+        : 'HSTS (Strict-Transport-Security) and secure headers are configured; TLS/SSL activates automatically over HTTPS in production.',
+      ok: true,
+    },
+    {
+      icon: Lock,
+      title: 'HttpOnly Signed Session Cookies',
+      status: 'Signed HttpOnly',
+      detail: 'HMAC-SHA256 signed session tokens stored in HttpOnly, SameSite=Lax cookies inaccessible to browser scripts.',
+      ok: true,
+    },
+    {
+      icon: KeyRound,
+      title: 'Salted scrypt Password Hashing',
+      status: 'Active',
+      detail: 'Credentials are stored in Cloud Firestore using unique 16-byte salts with scrypt key derivation and timing-safe verification.',
+      ok: true,
+    },
+    {
+      icon: ShieldCheck,
+      title: 'Brute-Force Login Protection',
+      status: '5 Attempts / 15m',
+      detail: 'Server-side rate limiting temporarily locks repeated failed sign-in attempts to block credential guessing.',
+      ok: true,
+    },
+    {
+      icon: Database,
+      title: 'Firestore & Firebase Storage Isolation',
+      status: 'Server-Gateway Only',
+      detail: 'Direct client database and storage access is denied by security rules; all operations require verified server authentication.',
+      ok: true,
+    },
+  ]
+
   return (
     <div className="w-full space-y-6 animate-in fade-in duration-200">
+      {/* Default Password Security Notice (Shown ONLY inside My Profile) */}
+      {currentUser.isDefaultPassword && (
+        <div className="rounded-[22px] bg-[#FEF8EA]/95 border border-[#F6E0B3] p-4 text-[#8A5D14] shadow-xs">
+          <div className="flex items-start gap-3">
+            <div className="size-9 rounded-full bg-[#E8A33D]/25 flex items-center justify-center shrink-0 mt-0.5">
+              <ShieldAlert className="size-4.5 text-[#C48A2C]" />
+            </div>
+            <div>
+              <p className="text-xs sm:text-sm font-bold text-[#6D4708]">
+                You are using the default password. Please change it.
+              </p>
+              <p className="text-[11px] text-[#8A5D14]/90 mt-0.5">
+                Secure your admin account by setting a unique private password in your profile below.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Top Header */}
       <div>
         <h2 className="text-xl sm:text-2xl font-black text-[#13321F] tracking-tight">
           My Administrator Profile
         </h2>
         <p className="text-xs sm:text-sm text-[#6B7A70] mt-0.5">
-          Manage your personal faculty display name, avatar, and account authentication credentials.
+          Manage your display name, avatar, password, and active security protections.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* =========================================================== */}
-        {/* CARD 1: PROFILE DETAILS                                     */}
-        {/* =========================================================== */}
+        {/* CARD 1: PROFILE DETAILS */}
         <div className="admin-glass-card rounded-[28px] p-6 shadow-sm border border-white/80">
           <div className="flex items-center gap-2 pb-3.5 border-b border-[#E6DFCC]/60">
             <UserCheck className="size-5 text-[#E8A33D]" />
@@ -143,7 +210,6 @@ export function MyProfileView({ currentUser, onProfileUpdated }: MyProfileViewPr
           </div>
 
           <form onSubmit={handleUpdateProfile} className="mt-5 space-y-4">
-            {/* Avatar picker */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-[#13321F] mb-2">
                 Profile Avatar
@@ -167,7 +233,7 @@ export function MyProfileView({ currentUser, onProfileUpdated }: MyProfileViewPr
                         key={idx}
                         type="button"
                         onClick={() => setAvatarUrl(preset)}
-                        className={`size-8 rounded-full overflow-hidden border-2 transition ${
+                        className={`size-8 rounded-full overflow-hidden border-2 transition cursor-pointer ${
                           avatarUrl === preset ? 'border-[#13321F] scale-110' : 'border-transparent opacity-70 hover:opacity-100'
                         }`}
                       >
@@ -179,7 +245,6 @@ export function MyProfileView({ currentUser, onProfileUpdated }: MyProfileViewPr
               </div>
             </div>
 
-            {/* Full Name */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-[#13321F] mb-1.5">
                 Display Full Name
@@ -193,7 +258,6 @@ export function MyProfileView({ currentUser, onProfileUpdated }: MyProfileViewPr
               />
             </div>
 
-            {/* User ID (read-only) */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-[#13321F] mb-1.5">
                 Admin User ID (Permanent)
@@ -204,12 +268,8 @@ export function MyProfileView({ currentUser, onProfileUpdated }: MyProfileViewPr
                 disabled
                 className="admin-input w-full h-12 px-4 rounded-2xl border border-[#E6DFCC] bg-[#F8F4EA]/80 font-mono text-xs font-bold text-[#6B7A70] cursor-not-allowed"
               />
-              <span className="text-[10px] text-[#6B7A70] mt-1 block font-medium">
-                User IDs are permanent identifiers across audit logs.
-              </span>
             </div>
 
-            {/* Role */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-[#13321F] mb-1.5">
                 Privilege Role
@@ -234,9 +294,7 @@ export function MyProfileView({ currentUser, onProfileUpdated }: MyProfileViewPr
           </form>
         </div>
 
-        {/* =========================================================== */}
-        {/* CARD 2: CHANGE PASSWORD                                     */}
-        {/* =========================================================== */}
+        {/* CARD 2: CHANGE PASSWORD */}
         <div className="admin-glass-card rounded-[28px] p-6 shadow-sm border border-white/80 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 pb-3.5 border-b border-[#E6DFCC]/60">
@@ -246,7 +304,6 @@ export function MyProfileView({ currentUser, onProfileUpdated }: MyProfileViewPr
               </h3>
             </div>
 
-            {/* Feedback messages */}
             {passwordError && (
               <div className="mt-4 flex items-center gap-2 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
                 <AlertCircle className="size-4 shrink-0 text-rose-600" />
@@ -262,7 +319,6 @@ export function MyProfileView({ currentUser, onProfileUpdated }: MyProfileViewPr
             )}
 
             <form onSubmit={handleChangePassword} className="mt-5 space-y-4">
-              {/* Current Password */}
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#13321F] mb-1.5">
                   Current Password
@@ -279,14 +335,13 @@ export function MyProfileView({ currentUser, onProfileUpdated }: MyProfileViewPr
                   <button
                     type="button"
                     onClick={() => setShowCurrentPass(!showCurrentPass)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6B7A70] hover:text-[#13321F] p-1"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6B7A70] hover:text-[#13321F] p-1 cursor-pointer"
                   >
                     {showCurrentPass ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                   </button>
                 </div>
               </div>
 
-              {/* New Password */}
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#13321F] mb-1.5">
                   New Password (Min 6 chars)
@@ -303,14 +358,13 @@ export function MyProfileView({ currentUser, onProfileUpdated }: MyProfileViewPr
                   <button
                     type="button"
                     onClick={() => setShowNewPass(!showNewPass)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6B7A70] hover:text-[#13321F] p-1"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6B7A70] hover:text-[#13321F] p-1 cursor-pointer"
                   >
                     {showNewPass ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                   </button>
                 </div>
               </div>
 
-              {/* Confirm Password */}
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#13321F] mb-1.5">
                   Confirm New Password
@@ -337,10 +391,55 @@ export function MyProfileView({ currentUser, onProfileUpdated }: MyProfileViewPr
               </div>
             </form>
           </div>
+        </div>
+      </div>
 
-          <div className="mt-5 p-3.5 rounded-2xl bg-[#FEF8EA] border border-[#F6E0B3] text-[11px] text-[#8A5D14] leading-relaxed">
-            💡 <strong>Security Tip:</strong> Changing your default password immediately clears the warning banner across the dashboard.
+      {/* CARD 3: SECURITY, TLS/SSL & SESSION PROTECTIONS */}
+      <div className="admin-glass-card rounded-[28px] p-6 shadow-sm border border-white/80">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-[#E6DFCC]/60">
+          <div className="flex items-center gap-2.5">
+            <div className="size-9 rounded-xl bg-[#13321F] text-[#E8A33D] flex items-center justify-center shrink-0">
+              <Server className="size-4.5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-black text-[#13321F] tracking-tight uppercase">
+                Account &amp; Transport Security Controls
+              </h3>
+              <p className="text-[11px] text-[#6B7A70]">
+                Active protections securing administrator credentials, sessions, and Firebase data.
+              </p>
+            </div>
           </div>
+
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAF3EC] text-[#1F5A3A] text-[11px] font-bold self-start sm:self-center">
+            <ShieldCheck className="size-3.5 text-[#2E9E6B]" />
+            <span>Hardened Configuration Active</span>
+          </span>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {securityChecks.map((item) => {
+            const Icon = item.icon
+            return (
+              <div
+                key={item.title}
+                className="p-4 rounded-2xl bg-white/90 border border-[#E6DFCC]/80 flex flex-col justify-between gap-2.5"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="size-8 rounded-xl bg-[#F8F4EA] text-[#13321F] flex items-center justify-center shrink-0">
+                      <Icon className="size-4 text-[#13321F]" />
+                    </div>
+                    <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#EAF3EC] text-[#1F5A3A]">
+                      {item.status}
+                    </span>
+                  </div>
+                  <h4 className="text-xs font-black text-[#13321F] mt-3">{item.title}</h4>
+                  <p className="text-[11px] text-[#6B7A70] mt-1 leading-relaxed">{item.detail}</p>
+                </div>
+              </div>
+            )
+          })}
         </div>
       </div>
     </div>

@@ -1,27 +1,21 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { authService, AdminUser } from '@/services/authService'
-import { dataService, LessonItem } from '@/services/dataService'
+import type { CourseRecord, TestRecord } from '@/lib/course-types'
 import { ToastProvider, useToast } from '@/components/admin/ToastContext'
 import { AdminLogin } from '@/components/admin/AdminLogin'
 import { AdminTab } from '@/components/admin/AdminSidebar'
 import { AdminTopMenu } from '@/components/admin/AdminTopMenu'
 import { AdminIconRail } from '@/components/admin/AdminIconRail'
-import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
-import { DefaultPasswordBanner } from '@/components/admin/DefaultPasswordBanner'
-import { UploadModal } from '@/components/admin/UploadModal'
+import { AdminPageHeader, AdminStatsSummary } from '@/components/admin/AdminPageHeader'
 
-// Views
+// Views (Keep Only: Dashboard, Courses & Prices, Test Series, My Profile)
 import { DashboardHomeView } from '@/components/admin/views/DashboardHomeView'
 import { CoursesView } from '@/components/admin/views/CoursesView'
-import { VideosView } from '@/components/admin/views/VideosView'
-import { DocumentsView } from '@/components/admin/views/DocumentsView'
 import { TestsView } from '@/components/admin/views/TestsView'
-import { EnquiriesView } from '@/components/admin/views/EnquiriesView'
-import { WebsiteContentView } from '@/components/admin/views/WebsiteContentView'
-import { AdminAccountsView } from '@/components/admin/views/AdminAccountsView'
 import { MyProfileView } from '@/components/admin/views/MyProfileView'
+import { AlertCircle } from 'lucide-react'
 
 function AdminAppInner() {
   const { success, error, info } = useToast()
@@ -32,14 +26,24 @@ function AdminAppInner() {
   // Navigation state
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [selectedCourseIdForContent, setSelectedCourseIdForContent] = useState<string | null>(null)
 
-  // Upload modal state
-  const [uploadModalOpen, setUploadModalOpen] = useState(false)
-  const [uploadModalType, setUploadModalType] = useState<'Video' | 'PDF' | 'Notes' | 'DPP' | 'PYQ'>('PDF')
-
-  // Reactive data counts
-  const [pendingChanges, setPendingChanges] = useState(0)
-  const [dataVersion, setDataVersion] = useState(0)
+  // Firestore data state
+  const [courses, setCourses] = useState<CourseRecord[]>([])
+  const [tests, setTests] = useState<TestRecord[]>([])
+  const [storageSummary, setStorageSummary] = useState<{
+    totalBytes: number
+    totalFormatted: string
+    videoCount: number
+    pdfCount: number
+  }>({
+    totalBytes: 0,
+    totalFormatted: '0 B',
+    videoCount: 0,
+    pdfCount: 0,
+  })
+  const [dataLoading, setDataLoading] = useState(false)
+  const [dataError, setDataError] = useState<string | null>(null)
 
   // Observe auth state
   useEffect(() => {
@@ -50,57 +54,68 @@ function AdminAppInner() {
     return () => unsubscribe()
   }, [])
 
-  // Observe data state for pending changes
-  useEffect(() => {
-    const updateStats = () => {
-      setPendingChanges(dataService.getPendingChangesCount())
-      setDataVersion((v) => v + 1)
+  const loadAdminData = useCallback(async () => {
+    if (!currentUser) return
+    setDataLoading(true)
+    setDataError(null)
+    try {
+      const [coursesRes, testsRes] = await Promise.all([
+        fetch('/api/admin/courses', { credentials: 'include', cache: 'no-store' }),
+        fetch('/api/admin/tests', { credentials: 'include', cache: 'no-store' }),
+      ])
+
+      const coursesData = await coursesRes.json()
+      const testsData = await testsRes.json()
+
+      if (coursesRes.status === 401 || testsRes.status === 401) {
+        await authService.logout()
+        return
+      }
+
+      if (!coursesRes.ok || !coursesData.success) {
+        throw new Error(coursesData.error || 'Failed to load courses from Firestore.')
+      }
+      if (!testsRes.ok || !testsData.success) {
+        throw new Error(testsData.error || 'Failed to load tests from Firestore.')
+      }
+
+      setCourses(coursesData.courses || [])
+      setTests(testsData.tests || [])
+      if (coursesData.storage) {
+        setStorageSummary(coursesData.storage)
+      }
+    } catch (err: any) {
+      const msg = err?.message || 'Unable to sync with Firebase.'
+      setDataError(msg)
+      error('Sync error', msg)
+    } finally {
+      setDataLoading(false)
     }
-    updateStats()
-    const unsubscribe = dataService.subscribe(updateStats)
-    return () => unsubscribe()
-  }, [])
+  }, [currentUser, error])
+
+  useEffect(() => {
+    if (currentUser) {
+      loadAdminData()
+    }
+  }, [currentUser, loadAdminData])
 
   const handleLogout = async () => {
     await authService.logout()
     info('Logged out', 'You have been signed out of the administrative session.')
   }
 
-  const handlePublishAll = async () => {
-    try {
-      const res = await dataService.publishChanges()
-      if (res.success) {
-        success('Website published live!', `${res.count} changes have been applied to the live site.`)
-        setPendingChanges(0)
-      }
-    } catch {
-      error('Publishing failed', 'An error occurred while publishing changes.')
+  const handleSelectTab = (tab: AdminTab) => {
+    if (tab !== 'courses') {
+      setSelectedCourseIdForContent(null)
     }
+    setActiveTab(tab)
   }
 
-  const handleRevertAll = async () => {
-    try {
-      const res = await dataService.revertChanges()
-      if (res.success) {
-        info('Changes reverted', 'Draft edits discarded. Live content restored.')
-        setPendingChanges(0)
-      }
-    } catch {
-      error('Reversion failed', 'An error occurred while reverting changes.')
-    }
+  const handleOpenCourseContent = (courseId: string) => {
+    setSelectedCourseIdForContent(courseId)
+    setActiveTab('courses')
   }
 
-  const handleOpenUpload = (type: 'Video' | 'PDF' | 'Notes' | 'DPP' | 'PYQ' = 'PDF') => {
-    setUploadModalType(type)
-    setUploadModalOpen(true)
-  }
-
-  const handleDeleteLesson = async (id: string) => {
-    await dataService.deleteLesson(id)
-    success('Lesson deleted', 'Item removed from lessons list.')
-  }
-
-  // 1. Loading state
   if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-transparent">
@@ -116,7 +131,6 @@ function AdminAppInner() {
     )
   }
 
-  // 2. Unauthenticated: Render dedicated Login screen
   if (!currentUser) {
     return (
       <AdminLogin
@@ -128,85 +142,91 @@ function AdminAppInner() {
     )
   }
 
-  // 3. Authenticated: Render Full-Width SaaS Admin Shell
-  const newEnquiriesCount = dataService
-    .getEnquiries()
-    .filter((e) => e.status === 'New').length
+  const stats: AdminStatsSummary = {
+    liveCoursesCount: courses.filter((c) => c.published).length,
+    totalCoursesCount: courses.length,
+    videoCount:
+      storageSummary.videoCount ||
+      courses.reduce((acc, c) => acc + (c.contents?.filter((i) => i.type === 'video').length || c.totalVideos || 0), 0),
+    pdfCount:
+      storageSummary.pdfCount ||
+      courses.reduce((acc, c) => acc + (c.contents?.filter((i) => i.type === 'pdf').length || c.totalPdfs || 0), 0),
+    testsCount: tests.length,
+    storageBytes: storageSummary.totalBytes,
+    storageFormatted: storageSummary.totalFormatted,
+  }
 
   return (
     <div className="min-h-screen flex flex-col relative pb-20 lg:pb-10 pt-3">
-      {/* Centred Pill-shaped Top Menu with full-width alignment matching main dashboard */}
       <AdminTopMenu
         currentTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={handleSelectTab}
         currentUser={currentUser}
         onLogout={handleLogout}
-        newEnquiriesCount={newEnquiriesCount}
         onOpenMobileMenu={() => setMobileMenuOpen(true)}
       />
 
-      {/* Interactive Green Sidebar (Hover-expand on desktop, full drawer on mobile) */}
       <AdminIconRail
         currentTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={handleSelectTab}
         onLogout={handleLogout}
-        newEnquiriesCount={newEnquiriesCount}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      {/* Main Glass Dashboard Container: Expands to 90–94% viewport width (max-w-[1800px]) */}
       <div className="flex-1 w-full max-w-[1800px] mx-auto px-3 sm:px-6 lg:pl-64 lg:pr-8 my-3 sm:my-5">
         <div className="admin-glass-container rounded-[32px] p-5 sm:p-7 lg:p-9 shadow-[0_20px_50px_rgba(19,50,31,0.06)] min-h-[calc(100vh-130px)] flex flex-col border border-white/80">
-          {/* Page Header (Round back button + large bold title + 3 stat chips + action pill buttons) */}
           <AdminPageHeader
             currentTab={activeTab}
-            onBack={() => setActiveTab('dashboard')}
-            pendingChangesCount={pendingChanges}
-            onPublish={handlePublishAll}
-            onRevert={handleRevertAll}
+            onBack={() => handleSelectTab('dashboard')}
+            stats={stats}
+            onRefresh={loadAdminData}
+            refreshing={dataLoading}
           />
 
-          {/* Default Password Reminder Banner (Spans full available content width) */}
-          {currentUser.isDefaultPassword && (
-            <DefaultPasswordBanner onGoToProfile={() => setActiveTab('profile')} />
+          {dataError && (
+            <div className="mb-5 flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="size-4 shrink-0 text-rose-600" />
+                <span>{dataError}</span>
+              </div>
+              <button
+                onClick={loadAdminData}
+                className="px-3 py-1 rounded-full bg-rose-700 text-white text-[11px] font-bold cursor-pointer shrink-0"
+              >
+                Retry
+              </button>
+            </div>
           )}
 
-          {/* View Router */}
           <main className="flex-1 w-full">
             {activeTab === 'dashboard' && (
               <DashboardHomeView
                 currentUser={currentUser}
-                onNavigateTab={setActiveTab}
-                onOpenUpload={handleOpenUpload}
-                onDeleteLesson={handleDeleteLesson}
+                stats={stats}
+                courses={courses}
+                onNavigateTab={handleSelectTab}
+                onOpenCourseContent={handleOpenCourseContent}
               />
             )}
 
-            {activeTab === 'courses' && <CoursesView />}
-
-            {activeTab === 'videos' && (
-              <VideosView onOpenUpload={() => handleOpenUpload('Video')} />
-            )}
-
-            {activeTab === 'documents' && (
-              <DocumentsView onOpenUpload={handleOpenUpload} />
-            )}
-
-            {activeTab === 'tests' && <TestsView />}
-
-            {activeTab === 'enquiries' && <EnquiriesView />}
-
-            {activeTab === 'website' && (
-              <WebsiteContentView
-                onPublish={handlePublishAll}
-                onRevert={handleRevertAll}
-                pendingChangesCount={pendingChanges}
+            {activeTab === 'courses' && (
+              <CoursesView
+                courses={courses}
+                loading={dataLoading}
+                selectedCourseIdForContent={selectedCourseIdForContent}
+                onClearSelectedCourseForContent={() => setSelectedCourseIdForContent(null)}
+                onCoursesChanged={loadAdminData}
               />
             )}
 
-            {activeTab === 'accounts' && (
-              <AdminAccountsView currentUser={currentUser} />
+            {activeTab === 'tests' && (
+              <TestsView
+                tests={tests}
+                courses={courses}
+                loading={dataLoading}
+                onTestsChanged={loadAdminData}
+              />
             )}
 
             {activeTab === 'profile' && (
@@ -220,16 +240,6 @@ function AdminAppInner() {
           </main>
         </div>
       </div>
-
-      {/* Global Upload Modal */}
-      <UploadModal
-        isOpen={uploadModalOpen}
-        initialType={uploadModalType}
-        onClose={() => setUploadModalOpen(false)}
-        onSuccess={() => {
-          setPendingChanges(dataService.getPendingChangesCount())
-        }}
-      />
     </div>
   )
 }

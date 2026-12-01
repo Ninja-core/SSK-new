@@ -11,30 +11,23 @@ export const FIRESTORE_DATABASE = '(default)'
 
 let storageInstance: Storage | null = null
 let firestoreInstance: Firestore | null = null
+let cachedTokenExpiresAt = 0
 
-/**
- * Resolves local OAuth client from Firebase CLI config if running in local dev.
- * In production (Cloud Run / App Hosting), returns null so Google Cloud SDK
- * automatically leverages Application Default Credentials (ADC) from the compute service account.
- */
-async function getAuthClient(): Promise<OAuth2Client | null> {
-  // If explicitly configured in environment or running on App Hosting / Cloud Run
+async function getAuthClient(): Promise<{ client: OAuth2Client | null; refreshed: boolean }> {
   if (process.env.K_SERVICE || process.env.FUNCTION_NAME || process.env.FIREBASE_CONFIG) {
-    return null
+    return { client: null, refreshed: false }
   }
 
   if (process.env.GOOGLE_APPLICATION_CREDENTIALS && fs.existsSync(process.env.GOOGLE_APPLICATION_CREDENTIALS)) {
-    return null
+    return { client: null, refreshed: false }
   }
 
-  // Attempt to use local Firebase CLI credentials for development
   try {
     const configPath = path.join(os.homedir(), '.config', 'configstore', 'firebase-tools.json')
     if (fs.existsSync(configPath)) {
       const config = JSON.parse(fs.readFileSync(configPath, 'utf8'))
       if (config.tokens?.refresh_token) {
         try {
-          // Dynamically try firebase-tools auth to refresh token
           const authModulePath = 'C:/Users/kkour/AppData/Roaming/npm/node_modules/firebase-tools/lib/auth'
           if (fs.existsSync(authModulePath + '.js')) {
             const dynamicRequire = eval('require')
@@ -45,7 +38,10 @@ async function getAuthClient(): Promise<OAuth2Client | null> {
             if (refreshed?.access_token) {
               const client = new OAuth2Client()
               client.setCredentials({ access_token: refreshed.access_token })
-              return client
+              cachedTokenExpiresAt = refreshed.expires_at
+                ? Number(refreshed.expires_at)
+                : Date.now() + 45 * 60 * 1000
+              return { client, refreshed: true }
             }
           }
         } catch {
@@ -55,7 +51,8 @@ async function getAuthClient(): Promise<OAuth2Client | null> {
         if (config.tokens.access_token) {
           const client = new OAuth2Client()
           client.setCredentials({ access_token: config.tokens.access_token })
-          return client
+          cachedTokenExpiresAt = Date.now() + 15 * 60 * 1000
+          return { client, refreshed: true }
         }
       }
     }
@@ -63,20 +60,27 @@ async function getAuthClient(): Promise<OAuth2Client | null> {
     console.warn('[firebase-server] Local credential resolution notice:', err)
   }
 
-  return null
+  return { client: null, refreshed: false }
+}
+
+function shouldRefreshClients(): boolean {
+  if (process.env.K_SERVICE || process.env.FUNCTION_NAME || process.env.FIREBASE_CONFIG) {
+    return false
+  }
+  return cachedTokenExpiresAt > 0 && Date.now() >= cachedTokenExpiresAt - 60_000
 }
 
 /**
  * Returns authenticated Google Cloud Storage instance and default bucket.
  */
 export async function getServerStorage(): Promise<{ storage: Storage; bucket: ReturnType<Storage['bucket']> }> {
-  if (!storageInstance) {
-    const authClient = await getAuthClient()
+  if (!storageInstance || shouldRefreshClients()) {
+    const { client } = await getAuthClient()
     const options: ConstructorParameters<typeof Storage>[0] = {
       projectId: PROJECT_ID,
     }
-    if (authClient) {
-      options.authClient = authClient
+    if (client) {
+      options.authClient = client
     }
     storageInstance = new Storage(options)
   }
@@ -90,14 +94,14 @@ export async function getServerStorage(): Promise<{ storage: Storage; bucket: Re
  * Returns authenticated Cloud Firestore instance.
  */
 export async function getServerFirestore(): Promise<Firestore> {
-  if (!firestoreInstance) {
-    const authClient = await getAuthClient()
+  if (!firestoreInstance || shouldRefreshClients()) {
+    const { client } = await getAuthClient()
     const options: ConstructorParameters<typeof Firestore>[0] = {
       projectId: PROJECT_ID,
       databaseId: FIRESTORE_DATABASE,
     }
-    if (authClient) {
-      options.authClient = authClient
+    if (client) {
+      options.authClient = client
     }
     firestoreInstance = new Firestore(options)
   }

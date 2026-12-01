@@ -30,8 +30,10 @@ import {
   Lock,
 } from 'lucide-react'
 import { HeroBannerCard } from '@/components/HeroBannerCard'
+import { FacultyGrid } from '@/components/FacultyGrid'
 import { instituteConfig } from '@/lib/institute'
 import { dataService } from '@/services/dataService'
+import type { CourseRecord } from '@/lib/course-types'
 
 function InstagramIcon({ className = 'size-4' }: { className?: string }) {
   return (
@@ -212,24 +214,50 @@ const steps = [
 
 export default function Page() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [selectedCourse, setSelectedCourse] = useState('Complete Chemistry Course')
+  const [selectedCourse, setSelectedCourse] = useState('General Chemistry Enquiry')
   const [studentName, setStudentName] = useState('')
   const [phoneNumber, setPhoneNumber] = useState('')
   const [message, setMessage] = useState('')
   const [formFeedback, setFormFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
   const [playlistNotice, setPlaylistNotice] = useState<string | null>(null)
 
-  // Live content from shared mock data layer
+  // Live content + published courses synchronized with Firestore
   const [liveContent, setLiveContent] = useState(dataService.getWebsiteContent(false))
-  const [liveCourses, setLiveCourses] = useState(dataService.getCourses(false))
+  const [liveCourses, setLiveCourses] = useState<Array<Partial<CourseRecord> & { id: string; name: string; tag: string; image: string; formattedPrice: string; originalPrice: string; discount: string; cardBg: string; accentColor: string; borderColor: string; pillBg: string; pillText: string; buttonBg: string; schedulePill: string; doubtPill: string; description: string; highlights: string[]; status: string }>>([])
+  const [coursesSynced, setCoursesSynced] = useState(false)
 
   useEffect(() => {
     const handleUpdate = () => {
       setLiveContent(dataService.getWebsiteContent(false))
-      setLiveCourses(dataService.getCourses(false))
     }
     const unsubscribe = dataService.subscribe(handleUpdate)
-    return () => unsubscribe()
+
+    const fetchPublishedCourses = async () => {
+      try {
+        const res = await fetch('/api/courses', { cache: 'no-store' })
+        if (!res.ok) return
+        const data = await res.json()
+        if (data?.success && Array.isArray(data.courses)) {
+          setLiveCourses(data.courses)
+          setCoursesSynced(true)
+          if (data.courses.length > 0) {
+            setSelectedCourse((prev) =>
+              data.courses.some((c: CourseRecord) => c.name === prev) ? prev : data.courses[0].name
+            )
+          }
+        }
+      } catch {
+        // Keep initial fallback if offline
+      }
+    }
+
+    fetchPublishedCourses()
+    window.addEventListener('focus', fetchPublishedCourses)
+
+    return () => {
+      unsubscribe()
+      window.removeEventListener('focus', fetchPublishedCourses)
+    }
   }, [])
 
   function scrollTo(id: string) {
@@ -498,126 +526,118 @@ export default function Page() {
               Explore Our Chemistry Courses
             </h2>
             <p className="mt-2 text-xs sm:text-sm text-[#68675D]">
-              Choose your subject and start building a stronger understanding of Chemistry. All courses available at just ₹4,999.
+              Choose your course and start building a stronger understanding of Chemistry with structured lessons, notes, and 1:1 doubt support.
             </p>
           </div>
 
-          {/* 4 Image-Based Course Cards in Light, Attractive Theme */}
-          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {(liveCourses && liveCourses.length > 0 ? liveCourses.filter((c) => c.status === 'live') : courses).map((course) => {
-              return (
-                <article
-                  key={course.id}
-                  className="group flex flex-col justify-between rounded-2xl overflow-hidden shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
-                  style={{
-                    backgroundColor: course.cardBg,
-                    border: `1px solid ${course.borderColor}`,
-                  }}
-                >
-                  {/* Top Image Banner */}
-                  <div className="relative h-32 sm:h-36 w-full overflow-hidden bg-black/5">
-                    <img
-                      src={course.image}
-                      alt={course.name}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-                  </div>
+          {/* Published Course Cards Synchronized from Firestore */}
+          {!coursesSynced ? (
+            <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {[1, 2, 3, 4].map((n) => (
+                <div
+                  key={n}
+                  className="h-80 rounded-2xl border border-[#DED5C5] bg-[#FFFDF8]/70 animate-pulse"
+                />
+              ))}
+            </div>
+          ) : liveCourses.length === 0 ? (
+            <div className="mt-10 rounded-2xl border border-[#DED5C5] bg-[#FFFDF8] p-10 text-center max-w-xl mx-auto">
+              <p className="text-sm font-bold text-[#12372A]">New batches are being updated.</p>
+              <p className="mt-1 text-xs text-[#68675D]">
+                Please enquire below or call us directly for current batch schedules and fees.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {liveCourses.map((course) => {
+                return (
+                  <article
+                    key={course.id}
+                    className="group flex flex-col justify-between rounded-2xl overflow-hidden shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                    style={{
+                      backgroundColor: course.cardBg,
+                      border: `1px solid ${course.borderColor}`,
+                    }}
+                  >
+                    {/* Top Image Banner */}
+                    <div className="relative h-32 sm:h-36 w-full overflow-hidden bg-black/5">
+                      <img
+                        src={course.image || '/image4.jpg'}
+                        alt={course.name}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+                    </div>
 
-                  {/* Card Content */}
-                  <div className="flex flex-col flex-1 justify-between p-4 sm:p-4.5">
-                    <div>
-                      {/* Feature Tag */}
-                      <span
-                        className="text-[10px] font-bold tracking-wide uppercase block"
-                        style={{ color: course.accentColor }}
-                      >
-                        {course.tag}
-                      </span>
-
-                      {/* Course Title - Dark Readable Text */}
-                      <h3 className="mt-1 text-base sm:text-lg font-bold tracking-tight text-[#12372A] transition-colors">
-                        {course.name}
-                      </h3>
-
-                      {/* Subtitle / Schedule pill */}
-                      <div className="mt-1.5 flex items-center gap-2 text-[10px] text-[#68675D]">
-                        <span className="inline-flex items-center gap-1 font-medium">
-                          <Calendar className="size-3 text-[#68675D]" />
-                          {course.schedulePill}
-                        </span>
-                        <span>•</span>
+                    {/* Card Content */}
+                    <div className="flex flex-col flex-1 justify-between p-4 sm:p-4.5">
+                      <div>
+                        {/* Feature Tag */}
                         <span
-                          className="inline-flex items-center gap-1 font-semibold"
+                          className="text-[10px] font-bold tracking-wide uppercase block"
                           style={{ color: course.accentColor }}
                         >
-                          <Clock className="size-3" />
-                          {course.doubtPill}
+                          {course.tag}
                         </span>
+
+                        {/* Course Title */}
+                        <h3 className="mt-1 text-base sm:text-lg font-bold tracking-tight text-[#12372A] transition-colors">
+                          {course.name}
+                        </h3>
+
+                        {/* Subtitle / Schedule pill */}
+                        <div className="mt-1.5 flex items-center gap-2 text-[10px] text-[#68675D]">
+                          <span className="inline-flex items-center gap-1 font-medium">
+                            <Calendar className="size-3 text-[#68675D]" />
+                            {course.schedulePill}
+                          </span>
+                          <span>•</span>
+                          <span
+                            className="inline-flex items-center gap-1 font-semibold"
+                            style={{ color: course.accentColor }}
+                          >
+                            <Clock className="size-3" />
+                            {course.doubtPill}
+                          </span>
+                        </div>
+
+                        {/* Short Description */}
+                        <p className="mt-2 text-xs leading-relaxed text-[#4A5568] line-clamp-2">
+                          {course.description}
+                        </p>
+
+                        {/* Compact Content Summary */}
+                        <div
+                          className="mt-3 flex items-center justify-between rounded-lg bg-white/70 px-3 py-2 text-[11px] font-bold text-[#12372A]"
+                          style={{ border: `1px solid ${course.borderColor}` }}
+                        >
+                          <span>{(course.chapters || []).length} Chapters</span>
+                          <span>
+                            {course.totalVideos || 0} Videos &bull; {course.totalPdfs || 0} PDFs
+                          </span>
+                        </div>
                       </div>
 
-                      {/* Short Description */}
-                      <p className="mt-2 text-xs leading-relaxed text-[#4A5568] line-clamp-2">
-                        {course.description}
-                      </p>
-
-                      {/* Compact Checkmark Highlights */}
-                      <ul
-                        className="mt-3 space-y-1.5 border-t pt-2.5"
+                      {/* Bottom Action Area */}
+                      <div
+                        className="mt-3.5 pt-2.5 border-t"
                         style={{ borderColor: `${course.borderColor}99` }}
                       >
-                        {course.highlights.slice(0, 3).map((highlight, idx) => (
-                          <li key={idx} className="flex items-start gap-1.5 text-[11px] text-[#12372A] font-medium">
-                            <Check
-                              className="mt-0.5 size-3 shrink-0 stroke-[2.5]"
-                              style={{ color: course.accentColor }}
-                            />
-                            <span className="line-clamp-1">{highlight}</span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      {/* Compact Pricing Block */}
-                      <div
-                        className="mt-3 flex items-center justify-between rounded-lg bg-white/70 px-3 py-1.5"
-                        style={{ border: `1px solid ${course.borderColor}` }}
-                      >
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="text-base font-extrabold text-[#12372A]">{course.formattedPrice}</span>
-                          <span className="text-[10px] text-[#68675D] line-through">{course.originalPrice}</span>
-                        </div>
-                        <span
-                          className="text-[10px] font-bold px-1.5 py-0.5 rounded shadow-2xs"
-                          style={{
-                            backgroundColor: course.pillBg,
-                            color: course.pillText,
-                            border: `1px solid ${course.borderColor}`,
-                          }}
+                        <Link
+                          href={`/courses/${course.id}`}
+                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg py-2.5 px-3 text-xs font-bold text-white shadow-xs transition hover:brightness-105 active:scale-98"
+                          style={{ backgroundColor: course.buttonBg }}
                         >
-                          {course.discount}
-                        </span>
+                          <span>Explore Course</span>
+                          <ArrowRight className="size-3.5" />
+                        </Link>
                       </div>
                     </div>
-
-                    {/* Bottom Action Area */}
-                    <div
-                      className="mt-3.5 pt-2.5 border-t"
-                      style={{ borderColor: `${course.borderColor}99` }}
-                    >
-                      <Link
-                        href={`/courses/${course.id}`}
-                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg py-2.5 px-3 text-xs font-bold text-white shadow-xs transition hover:brightness-105 active:scale-98"
-                        style={{ backgroundColor: course.buttonBg }}
-                      >
-                        <span>Explore Course</span>
-                        <ArrowRight className="size-3.5" />
-                      </Link>
-                    </div>
-                  </div>
-                </article>
-              )
-            })}
-          </div>
+                  </article>
+                )
+              })}
+            </div>
+          )}
         </div>
       </section>
 
@@ -880,140 +900,10 @@ export default function Page() {
       </section>
 
       {/* ---------------- 6. MEET OUR QUALIFIED EDUCATORS SECTION ---------------- */}
-      <section
-        id="faculty"
-        className="relative border-t border-[#EBE3D5] bg-[#FAF5EC] py-20 sm:py-24 lg:py-28 overflow-hidden"
-      >
-        <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-          {/* Section Header */}
-          <div className="text-center max-w-2xl mx-auto">
-            <p className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-[#12372A]">
-              OUR EXPERT FACULTY
-            </p>
-            <h2 className="mt-3 font-serif text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight text-[#12372A] leading-tight">
-              Meet Our Qualified Educators
-            </h2>
-            <p className="mt-4 text-sm sm:text-base text-[#12372A]/75 leading-relaxed">
-              Learn from experienced post-graduate faculty dedicated to conceptual clarity in Medical and Non-Medical streams.
-            </p>
-          </div>
-
-          {/* 4 Staggered Teacher Cards matching the reference */}
-          <div className="mt-14 sm:mt-16 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6 items-start">
-            {instituteConfig.faculty.map((member, idx) => (
-              <div
-                key={idx}
-                className={`group relative transition-all duration-300 ${member.staggerClass}`}
-              >
-                {/* Featured Card 1 layered offset backing (as seen in screenshot) */}
-                {member.featured && (
-                  <div
-                    className="absolute inset-0 -top-2.5 -left-2.5 rounded-3xl bg-[#EBE3D5] -z-10 shadow-xs"
-                    aria-hidden="true"
-                  />
-                )}
-
-                {/* Card Container */}
-                <div className="relative overflow-hidden rounded-3xl border border-[#12372A]/25 bg-[#FAF5EC] p-5 sm:p-6 shadow-[0_8px_30px_rgba(18,55,42,0.06)] transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-[0_16px_40px_rgba(18,55,42,0.14)]">
-                  {/* Large Faded Watermark Number in Background */}
-                  <span
-                    className="absolute top-2 right-4 text-7xl sm:text-8xl font-serif font-black text-[#12372A]/[0.08] select-none pointer-events-none leading-none z-0"
-                    aria-hidden="true"
-                  >
-                    {member.number}
-                  </span>
-
-                  {/* Arched Photo Area with Dedicated Subject Background Color */}
-                  <div
-                    className="relative z-10 mx-auto w-full aspect-[4/4.2] overflow-hidden rounded-t-[75px] rounded-b-xl flex items-end justify-center shadow-xs"
-                    style={{ backgroundColor: member.archColor }}
-                  >
-                    <img
-                      src={member.image}
-                      alt={`${member.name} - ${member.qualification}`}
-                      className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </div>
-
-                  {/* Subject Tag Pill(s) */}
-                  <div className="relative z-10 mt-4 flex flex-wrap items-center gap-1.5">
-                    <span
-                      className="rounded-full px-3 py-1 text-[11px] font-bold tracking-wider uppercase shadow-2xs"
-                      style={{
-                        backgroundColor: member.tagBg,
-                        color: member.tagText,
-                      }}
-                    >
-                      {member.subject}
-                    </span>
-
-                    {member.extra && (
-                      <span
-                        className="rounded-full px-3 py-1 text-[11px] font-bold tracking-wider uppercase border border-[#12372A]/15 shadow-2xs"
-                        style={{
-                          backgroundColor: member.extraTagBg,
-                          color: member.extraTagText,
-                        }}
-                      >
-                        {member.extra}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Educator Name & Qualification */}
-                  <div className="relative z-10 mt-3.5">
-                    <h3 className="font-serif text-xl sm:text-[22px] font-bold text-[#12372A] tracking-tight leading-snug">
-                      {member.name}
-                    </h3>
-                    <p className="mt-0.5 text-xs sm:text-[13px] font-medium text-[#12372A]/75">
-                      {member.qualification}
-                    </p>
-                  </div>
-
-                  {/* Editorial Quote */}
-                  <p className="relative z-10 mt-3 text-xs sm:text-[13px] font-serif italic text-[#12372A]/90 leading-snug">
-                    “{member.quote}”
-                  </p>
-
-                  {/* 2 Stats with Divider */}
-                  <div className="relative z-10 mt-4 flex items-center justify-between border-t border-[#12372A]/15 pt-3">
-                    <div>
-                      <span className="block text-sm sm:text-base font-bold text-[#12372A]">
-                        {member.stats.exp}
-                      </span>
-                      <span className="text-[10px] sm:text-[11px] text-[#12372A]/60 font-medium">
-                        Yrs Exp.
-                      </span>
-                    </div>
-
-                    <div className="h-6 w-px bg-[#12372A]/15" />
-
-                    <div>
-                      <span className="block text-sm sm:text-base font-bold text-[#12372A]">
-                        {member.stats.students}
-                      </span>
-                      <span className="text-[10px] sm:text-[11px] text-[#12372A]/60 font-medium">
-                        Students
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* "Book a Demo Class →" Button (Matching the Reference) */}
-                  <div className="relative z-10 mt-4">
-                    <button
-                      onClick={() => scrollTo('enquire')}
-                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#12372A] hover:bg-[#1C4B3A] py-2.5 px-4 text-xs font-bold text-[#FAF5EC] shadow-sm transition-all active:scale-98"
-                    >
-                      <span>Book a Demo Class</span>
-                      <ArrowRight className="size-3.5" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <FacultyGrid
+        faculty={instituteConfig.faculty}
+        onBookDemo={() => scrollTo('enquire')}
+      />
 
       
         
@@ -1326,10 +1216,15 @@ export default function Page() {
                     onChange={(e) => setSelectedCourse(e.target.value)}
                     name="course"
                   >
-                    <option value="Complete Chemistry Course">Complete Chemistry Course (Class 11 & 12) — ₹4,999</option>
-                    <option value="Physical Chemistry">Physical Chemistry (Numericals & Formulas) — ₹4,999</option>
-                    <option value="Organic Chemistry">Organic Chemistry (Mechanisms & GOC) — ₹4,999</option>
-                    <option value="Inorganic Chemistry">Inorganic Chemistry (NCERT & Periodic Trends) — ₹4,999</option>
+                    {liveCourses.length === 0 ? (
+                      <option value="General Chemistry Enquiry">General Chemistry Batch Enquiry (Class 11 & 12)</option>
+                    ) : (
+                      liveCourses.map((c) => (
+                        <option key={c.id} value={c.name}>
+                          {c.name}
+                        </option>
+                      ))
+                    )}
                   </select>
                 </label>
 
@@ -1418,7 +1313,7 @@ export default function Page() {
                 <p className="font-bold uppercase tracking-wider text-[#FAF5EC]">Navigation</p>
                 <div className="mt-3 flex flex-col gap-2 text-[#FAF5EC]/70">
                   <button onClick={() => scrollTo('courses')} className="text-left hover:text-[#FAF5EC] transition">Courses</button>
-                  <Link href="/courses/physical" className="text-left hover:text-[#FAF5EC] transition font-semibold text-[#E8A33D]">Study Material &amp; Notes</Link>
+                  <Link href={liveCourses[0] ? `/courses/${liveCourses[0].id}` : '/#courses'} className="text-left hover:text-[#FAF5EC] transition font-semibold text-[#E8A33D]">Study Material &amp; Notes</Link>
                   <button onClick={() => scrollTo('about')} className="text-left hover:text-[#FAF5EC] transition">About Us</button>
                   <button onClick={() => scrollTo('resources')} className="text-left hover:text-[#FAF5EC] transition">Resources</button>
                   <button onClick={() => scrollTo('enquire')} className="text-left hover:text-[#FAF5EC] transition">Enquire</button>
@@ -1429,10 +1324,21 @@ export default function Page() {
               <div>
                 <p className="font-bold uppercase tracking-wider text-[#FAF5EC]">Chemistry Batches</p>
                 <div className="mt-3 flex flex-col gap-2 text-[#FAF5EC]/70">
-                  <button onClick={() => handleCourseSelect('Physical Chemistry')} className="text-left hover:text-[#FAF5EC] transition">Physical Chemistry (₹4,999)</button>
-                  <button onClick={() => handleCourseSelect('Organic Chemistry')} className="text-left hover:text-[#FAF5EC] transition">Organic Chemistry (₹4,999)</button>
-                  <button onClick={() => handleCourseSelect('Inorganic Chemistry')} className="text-left hover:text-[#FAF5EC] transition">Inorganic Chemistry (₹4,999)</button>
-                  <button onClick={() => handleCourseSelect('Complete Chemistry Course')} className="text-left hover:text-[#FAF5EC] transition">Complete Batch (₹4,999)</button>
+                  {liveCourses.length === 0 ? (
+                    <button onClick={() => scrollTo('enquire')} className="text-left hover:text-[#FAF5EC] transition">
+                      Enquire for Upcoming Batches
+                    </button>
+                  ) : (
+                    liveCourses.map((c) => (
+                      <button
+                        key={c.id}
+                        onClick={() => handleCourseSelect(c.name)}
+                        className="text-left hover:text-[#FAF5EC] transition"
+                      >
+                        {c.name}
+                      </button>
+                    ))
+                  )}
                 </div>
               </div>
 

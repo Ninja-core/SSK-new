@@ -1,20 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerStorage, getServerFirestore } from '@/lib/firebase-server'
+import { verifyAdminRequest } from '@/lib/admin-auth'
 
 export const dynamic = 'force-dynamic'
-
-function isAuthorizedAdmin(req: NextRequest): boolean {
-  const sessionCookie = req.cookies.get('ssk_admin_logged_in')?.value
-  const adminHeader = req.headers.get('x-admin-user') || req.headers.get('x-admin-id')
-  return sessionCookie === 'true' || !!adminHeader
-}
 
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    if (!isAuthorizedAdmin(req)) {
+    const auth = await verifyAdminRequest(req)
+    if (!auth.authorized) {
       return new NextResponse(JSON.stringify({ error: 'Unauthorized: Admin authentication required.' }), {
         status: 401,
         headers: { 'Content-Type': 'application/json' },
