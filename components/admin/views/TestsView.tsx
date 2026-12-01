@@ -145,7 +145,7 @@ export function TestsView({
 
         <button
           onClick={handleOpenAdd}
-          className="admin-pill-btn self-start sm:self-center h-11 px-5 rounded-full bg-[#13321F] text-white text-xs font-bold hover:bg-[#1C4B3A] shadow-md transition cursor-pointer flex items-center gap-2"
+          className="admin-pill-btn w-full sm:w-auto self-start sm:self-center h-11 px-5 rounded-full bg-[#13321F] text-white text-xs font-bold hover:bg-[#1C4B3A] shadow-md transition cursor-pointer flex items-center justify-center gap-2"
         >
           <Plus className="size-4 text-[#E8A33D]" />
           <span>Create New Test</span>

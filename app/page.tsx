@@ -313,38 +313,38 @@ export default function Page() {
   ]
 
   return (
-    <div className="min-h-screen bg-[#FAF5EC] text-[#12372A]">
+    <div className="min-h-screen overflow-x-clip bg-[#FAF5EC] text-[#12372A]">
       {/* ---------------- 1. FLOATING NAVBAR ---------------- */}
-      <header className="sticky top-3 sm:top-5 z-50 mx-auto w-full max-w-6xl px-4">
-        <div className="flex h-16 items-center justify-between rounded-full border border-[#DED5C5] bg-[#FFFDF8]/95 px-4 sm:px-6 shadow-[0_8px_30px_rgba(18,55,42,0.06)] backdrop-blur-md">
+      <header className="sticky top-2.5 sm:top-5 z-50 mx-auto w-full max-w-6xl px-3 sm:px-4">
+        <div className="flex h-14 sm:h-16 items-center justify-between gap-2 sm:gap-4 rounded-full border border-[#DED5C5] bg-[#FFFDF8]/95 px-3 sm:px-6 shadow-[0_8px_30px_rgba(18,55,42,0.06)] backdrop-blur-md">
           {/* Logo & Institute Branding */}
           <button
             onClick={() => scrollTo('home')}
-            className="group flex items-center gap-2.5 text-left transition-transform"
+            className="group flex min-w-0 shrink items-center gap-2 sm:gap-2.5 text-left transition-transform"
             aria-label="SSK Professional Coaching Classes Home"
           >
             <img
               src="/image14.png"
               alt="SSK Professional Logo"
-              className="h-10 sm:h-11 w-auto object-contain transition-transform group-hover:scale-105"
+              className="h-8 sm:h-11 w-auto shrink-0 object-contain transition-transform group-hover:scale-105"
             />
-            <div className="leading-tight">
-              <span className="block text-sm sm:text-[15px] font-extrabold tracking-tight text-[#12372A]">
+            <div className="min-w-0 leading-tight">
+              <span className="block truncate text-xs sm:text-[15px] font-extrabold tracking-tight text-[#12372A]">
                 {instituteConfig.brandHeader}
               </span>
-              <span className="block text-[9px] uppercase tracking-wider font-semibold text-[#12372A]/70">
+              <span className="block truncate text-[8px] sm:text-[9px] uppercase tracking-wider font-semibold text-[#12372A]/70">
                 {instituteConfig.brandSub}
               </span>
             </div>
           </button>
 
           {/* Center Navigation Links */}
-          <nav className="hidden items-center gap-6 md:flex" aria-label="Primary navigation">
+          <nav className="hidden items-center gap-6 md:flex shrink-0" aria-label="Primary navigation">
             {navItems.map(([label, id]) => (
               <button
                 key={id}
                 onClick={() => scrollTo(id)}
-                className="text-xs sm:text-[13px] font-semibold text-[#68675D] transition-colors hover:text-[#12372A]"
+                className="text-xs sm:text-[13px] font-semibold text-[#68675D] transition-colors hover:text-[#12372A] whitespace-nowrap"
               >
                 {label}
               </button>
@@ -352,10 +352,10 @@ export default function Page() {
           </nav>
 
           {/* Right Action Buttons */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <a
               href={`tel:${instituteConfig.contactNumbers[0].tel}`}
-              className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-[#DED5C5] bg-[#F7F2E8] px-3 py-1.5 text-xs font-bold text-[#12372A] hover:bg-[#EBE3D5] transition"
+              className="hidden lg:inline-flex items-center gap-1.5 rounded-full border border-[#DED5C5] bg-[#F7F2E8] px-3 py-1.5 text-xs font-bold text-[#12372A] hover:bg-[#EBE3D5] transition whitespace-nowrap"
               title="Call Institute"
             >
               <Phone className="size-3 text-[#12372A]" />
@@ -364,7 +364,7 @@ export default function Page() {
 
             <button
               onClick={() => scrollTo('enquire')}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#12372A] px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold text-[#FAF5EC] shadow-[0_4px_14px_rgba(18,55,42,0.25)] transition hover:bg-[#1C4B3A] hover:shadow-md active:scale-95"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#12372A] px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold text-[#FAF5EC] shadow-[0_4px_14px_rgba(18,55,42,0.25)] transition hover:bg-[#1C4B3A] hover:shadow-md active:scale-95 whitespace-nowrap"
             >
               <span>Enquire Now</span>
               <ArrowRight aria-hidden="true" className="size-3.5" />
@@ -373,7 +373,7 @@ export default function Page() {
             {/* Exactly ONE small Admin button on the public landing page */}
             <Link
               href="/admin"
-              className="inline-flex items-center gap-1 rounded-full border border-[#DED5C5] bg-[#FFFDF8] px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-bold text-[#12372A] shadow-2xs transition hover:bg-[#F7F2E8] hover:border-[#12372A]/30 active:scale-95"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#DED5C5] bg-[#FFFDF8] px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold text-[#12372A] shadow-2xs transition hover:bg-[#F7F2E8] hover:border-[#12372A]/30 active:scale-95 whitespace-nowrap"
               title="Admin Portal"
             >
               <Lock className="size-3 text-[#E8A33D]" />
@@ -381,7 +381,7 @@ export default function Page() {
             </Link>
 
             <button
-              className="grid size-9 place-items-center rounded-full text-[#12372A] hover:bg-[#F7F2E8] md:hidden"
+              className="grid size-9 shrink-0 place-items-center rounded-full text-[#12372A] hover:bg-[#F7F2E8] md:hidden"
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             >
@@ -451,12 +451,12 @@ export default function Page() {
               {liveContent.heroHeadline.includes('.') ? (
                 <>
                   {liveContent.heroHeadline.split('.')[0]}.{' '}
-                  <span className="text-[#12372A] underline decoration-[#E8A33D] decoration-4 underline-offset-8">
+                  <span className="text-[#12372A] underline decoration-[#E8A33D] decoration-4 underline-offset-4 sm:underline-offset-8">
                     {liveContent.heroHeadline.split('.').slice(1).join('.').trim()}
                   </span>
                 </>
               ) : (
-                <span className="text-[#12372A] underline decoration-[#E8A33D] decoration-4 underline-offset-8">
+                <span className="text-[#12372A] underline decoration-[#E8A33D] decoration-4 underline-offset-4 sm:underline-offset-8">
                   {liveContent.heroHeadline}
                 </span>
               )}
@@ -468,10 +468,10 @@ export default function Page() {
             </p>
 
             {/* Action Buttons */}
-            <div className="mt-7 flex flex-wrap items-center gap-3.5">
+            <div className="mt-7 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-3.5">
               <button
                 onClick={() => scrollTo('courses')}
-                className="inline-flex items-center gap-2 rounded-full bg-[#12372A] px-6 py-3.5 text-sm font-bold text-[#FAF5EC] shadow-[0_6px_20px_rgba(18,55,42,0.25)] transition hover:bg-[#1C4B3A] hover:shadow-lg active:scale-95"
+                className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[#12372A] px-6 py-3.5 text-sm font-bold text-[#FAF5EC] shadow-[0_6px_20px_rgba(18,55,42,0.25)] transition hover:bg-[#1C4B3A] hover:shadow-lg active:scale-95"
               >
                 <span>Explore Chemistry Courses</span>
                 <ArrowRight className="size-4" />
@@ -479,7 +479,7 @@ export default function Page() {
 
               <button
                 onClick={() => scrollTo('enquire')}
-                className="inline-flex items-center gap-2 rounded-full border border-[#DED5C5] bg-[#FFFDF8] px-6 py-3.5 text-sm font-bold text-[#12372A] shadow-xs transition hover:bg-[#F7F2E8] hover:border-[#12372A]/40 active:scale-95"
+                className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-[#DED5C5] bg-[#FFFDF8] px-6 py-3.5 text-sm font-bold text-[#12372A] shadow-xs transition hover:bg-[#F7F2E8] hover:border-[#12372A]/40 active:scale-95"
               >
                 <span>Enquire for Admission</span>
               </button>
@@ -541,7 +541,7 @@ export default function Page() {
               ))}
             </div>
           ) : liveCourses.length === 0 ? (
-            <div className="mt-10 rounded-2xl border border-[#DED5C5] bg-[#FFFDF8] p-10 text-center max-w-xl mx-auto">
+            <div className="mt-10 rounded-2xl border border-[#DED5C5] bg-[#FFFDF8] p-6 sm:p-10 text-center max-w-xl mx-auto">
               <p className="text-sm font-bold text-[#12372A]">New batches are being updated.</p>
               <p className="mt-1 text-xs text-[#68675D]">
                 Please enquire below or call us directly for current batch schedules and fees.
@@ -560,14 +560,17 @@ export default function Page() {
                     }}
                   >
                     {/* Top Image Banner */}
-                    <div className="relative h-32 sm:h-36 w-full overflow-hidden bg-black/5">
+                    <Link
+                      href={`/courses/${course.id}`}
+                      className="relative block h-32 sm:h-36 w-full overflow-hidden bg-black/5"
+                    >
                       <img
                         src={course.image || '/image4.jpg'}
                         alt={course.name}
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-                    </div>
+                    </Link>
 
                     {/* Card Content */}
                     <div className="flex flex-col flex-1 justify-between p-4 sm:p-4.5">
@@ -581,9 +584,11 @@ export default function Page() {
                         </span>
 
                         {/* Course Title */}
-                        <h3 className="mt-1 text-base sm:text-lg font-bold tracking-tight text-[#12372A] transition-colors">
-                          {course.name}
-                        </h3>
+                        <Link href={`/courses/${course.id}`} className="block">
+                          <h3 className="mt-1 text-base sm:text-lg font-bold tracking-tight text-[#12372A] transition-colors hover:underline">
+                            {course.name}
+                          </h3>
+                        </Link>
 
                         {/* Subtitle / Schedule pill */}
                         <div className="mt-1.5 flex items-center gap-2 text-[10px] text-[#68675D]">
@@ -608,7 +613,7 @@ export default function Page() {
 
                         {/* Compact Content Summary */}
                         <div
-                          className="mt-3 flex items-center justify-between rounded-lg bg-white/70 px-3 py-2 text-[11px] font-bold text-[#12372A]"
+                          className="mt-3 flex flex-wrap items-center justify-between gap-1.5 rounded-lg bg-white/70 px-3 py-2 text-[11px] font-bold text-[#12372A]"
                           style={{ border: `1px solid ${course.borderColor}` }}
                         >
                           <span>{(course.chapters || []).length} Chapters</span>
@@ -659,7 +664,7 @@ export default function Page() {
           </div>
 
           {/* Clear Information Panel + Working Contact Action Buttons */}
-          <div className="mt-10 rounded-2xl sm:rounded-3xl border border-[#DED5C5] bg-[#FFFDF8] p-6 sm:p-8 shadow-[0_8px_30px_rgba(18,55,42,0.05)]">
+          <div className="mt-10 rounded-2xl sm:rounded-3xl border border-[#DED5C5] bg-[#FFFDF8] p-4 sm:p-8 shadow-[0_8px_30px_rgba(18,55,42,0.05)]">
             <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
               {/* Information Grid */}
               <div>
@@ -716,25 +721,25 @@ export default function Page() {
                   {/* Working Call Button 1 */}
                   <a
                     href={`tel:${instituteConfig.contactNumbers[0].tel}`}
-                    className="inline-flex items-center justify-between rounded-xl bg-[#FFFDF8] border border-[#DED5C5] px-4 py-3 text-xs font-bold text-[#12372A] shadow-xs hover:border-[#12372A] transition"
+                    className="inline-flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FFFDF8] border border-[#DED5C5] px-3.5 sm:px-4 py-3 text-xs font-bold text-[#12372A] shadow-xs hover:border-[#12372A] transition"
                   >
-                    <span className="inline-flex items-center gap-2">
-                      <Phone className="size-4 text-[#12372A]" />
-                      <span>Call {instituteConfig.contactNumbers[0].label}</span>
+                    <span className="inline-flex items-center gap-2 min-w-0">
+                      <Phone className="size-4 text-[#12372A] shrink-0" />
+                      <span className="truncate">Call {instituteConfig.contactNumbers[0].label}</span>
                     </span>
-                    <span className="rounded-full bg-[#EBE3D5] px-2 py-0.5 text-[10px] text-[#12372A] font-semibold">Primary</span>
+                    <span className="rounded-full bg-[#EBE3D5] px-2 py-0.5 text-[10px] text-[#12372A] font-semibold shrink-0">Primary</span>
                   </a>
 
                   {/* Working Call Button 2 */}
                   <a
                     href={`tel:${instituteConfig.contactNumbers[1].tel}`}
-                    className="inline-flex items-center justify-between rounded-xl bg-[#FFFDF8] border border-[#DED5C5] px-4 py-3 text-xs font-bold text-[#12372A] shadow-xs hover:border-[#12372A] transition"
+                    className="inline-flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FFFDF8] border border-[#DED5C5] px-3.5 sm:px-4 py-3 text-xs font-bold text-[#12372A] shadow-xs hover:border-[#12372A] transition"
                   >
-                    <span className="inline-flex items-center gap-2">
-                      <Phone className="size-4 text-[#12372A]" />
-                      <span>Call {instituteConfig.contactNumbers[1].label}</span>
+                    <span className="inline-flex items-center gap-2 min-w-0">
+                      <Phone className="size-4 text-[#12372A] shrink-0" />
+                      <span className="truncate">Call {instituteConfig.contactNumbers[1].label}</span>
                     </span>
-                    <span className="rounded-full bg-[#EBE3D5] px-2 py-0.5 text-[10px] text-[#68675D] font-semibold">Alternative</span>
+                    <span className="rounded-full bg-[#EBE3D5] px-2 py-0.5 text-[10px] text-[#68675D] font-semibold shrink-0">Alternative</span>
                   </a>
 
                   {/* Working Instagram Link */}
@@ -742,11 +747,11 @@ export default function Page() {
                     href={instituteConfig.instagram.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-between rounded-xl bg-[#FFFDF8] border border-[#DED5C5] px-4 py-3 text-xs font-bold text-[#12372A] shadow-xs hover:border-[#12372A] transition"
+                    className="inline-flex items-center justify-between gap-2 rounded-xl bg-[#FFFDF8] border border-[#DED5C5] px-3.5 sm:px-4 py-3 text-xs font-bold text-[#12372A] shadow-xs hover:border-[#12372A] transition"
                   >
-                    <span className="inline-flex items-center gap-2">
-                      <InstagramIcon className="size-4 text-[#D9573B]" />
-                      <span>Instagram: {instituteConfig.instagram.handle}</span>
+                    <span className="inline-flex items-center gap-2 min-w-0">
+                      <InstagramIcon className="size-4 text-[#D9573B] shrink-0" />
+                      <span className="truncate">Instagram: {instituteConfig.instagram.handle}</span>
                     </span>
                     <ArrowUpRight className="size-3.5 text-[#12372A]" />
                   </a>
@@ -855,17 +860,17 @@ export default function Page() {
                 </ul>
 
                 {/* 3 Color-Coded Stat Metrics matching Mockup */}
-                <div className="mt-5 grid grid-cols-3 gap-2.5 border-t border-[#DED5C5]/70 pt-4">
+                <div className="mt-5 grid grid-cols-1 min-[380px]:grid-cols-3 gap-2 sm:gap-2.5 border-t border-[#DED5C5]/70 pt-4">
                   <div className="rounded-xl border border-[#E8A33D]/30 bg-[#FDF6E2] p-2.5 text-center">
-                    <span className="text-base sm:text-lg font-extrabold text-[#12372A] block leading-tight">100%</span>
+                    <span className="text-sm sm:text-lg font-extrabold text-[#12372A] block leading-tight">100%</span>
                     <span className="text-[10px] sm:text-[11px] font-semibold text-[#68675D] block mt-0.5">Concept Clarity</span>
                   </div>
                   <div className="rounded-xl border border-[#D9573B]/30 bg-[#FCEEEA] p-2.5 text-center">
-                    <span className="text-base sm:text-lg font-extrabold text-[#12372A] block leading-tight">11th & 12th</span>
+                    <span className="text-sm sm:text-lg font-extrabold text-[#12372A] block leading-tight">11th &amp; 12th</span>
                     <span className="text-[10px] sm:text-[11px] font-semibold text-[#68675D] block mt-0.5">Medical / Non-Med</span>
                   </div>
                   <div className="rounded-xl border border-[#398568]/30 bg-[#E8F3EE] p-2.5 text-center">
-                    <span className="text-base sm:text-lg font-extrabold text-[#12372A] block leading-tight">Sunday</span>
+                    <span className="text-sm sm:text-lg font-extrabold text-[#12372A] block leading-tight">Sunday</span>
                     <span className="text-[10px] sm:text-[11px] font-semibold text-[#68675D] block mt-0.5">1:1 Doubts</span>
                   </div>
                 </div>
@@ -921,7 +926,7 @@ export default function Page() {
               <p className="eyebrow">LEARNING RESOURCES</p>
               <h2 className="mt-2 text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[#12372A]">
                 Your Next Lesson Is{' '}
-                <span className="text-[#12372A] underline decoration-[#E8A33D] decoration-4 underline-offset-8">One Click Away.</span>
+                <span className="text-[#12372A] underline decoration-[#E8A33D] decoration-4 underline-offset-4 sm:underline-offset-8">One Click Away.</span>
               </h2>
               <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#68675D]">
                 A practical hub for YouTube lessons, syllabus notes, formula summaries, and revision queues.
@@ -959,18 +964,18 @@ export default function Page() {
             </div>
 
             {/* Clean Coming Soon / Playlist Card */}
-            <div className="rounded-2xl border border-[#DED5C5] bg-[#FFFDF8] p-6 sm:p-8 shadow-sm">
-              <div className="flex items-center justify-between border-b border-[#DED5C5] pb-4">
-                <div className="flex items-center gap-3">
-                  <span className="grid size-10 place-items-center rounded-xl bg-[#EBE3D5] text-[#12372A]">
+            <div className="rounded-2xl border border-[#DED5C5] bg-[#FFFDF8] p-4 sm:p-8 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DED5C5] pb-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#EBE3D5] text-[#12372A]">
                     <Video className="size-5" />
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-sm font-bold text-[#12372A]">SSK Digital Lecture Library</p>
                     <p className="text-xs text-[#68675D]">Official Playlist Index • {instituteConfig.classes}</p>
                   </div>
                 </div>
-                <span className="rounded-full bg-[#EBE3D5] px-3 py-1 text-[11px] font-bold text-[#12372A]">
+                <span className="shrink-0 rounded-full bg-[#EBE3D5] px-3 py-1 text-[11px] font-bold text-[#12372A]">
                   Coming Soon
                 </span>
               </div>
@@ -1103,7 +1108,7 @@ export default function Page() {
               <p className="eyebrow">ADMISSIONS & ENQUIRIES</p>
               <h2 className="mt-2 text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[#12372A]">
                 Let&apos;s Plan Your{' '}
-                <span className="text-[#12372A] underline decoration-[#E8A33D] decoration-4 underline-offset-8">Academic Success.</span>
+                <span className="text-[#12372A] underline decoration-[#E8A33D] decoration-4 underline-offset-4 sm:underline-offset-8">Academic Success.</span>
               </h2>
               <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#68675D]">
                 Share a few details and we will help you find the right coaching pathway.
@@ -1163,7 +1168,7 @@ export default function Page() {
             {/* Admission Form */}
             <form
               onSubmit={handleSubmit}
-              className="rounded-2xl border border-[#DED5C5] bg-[#FFFDF8] p-6 sm:p-9 shadow-sm"
+              className="rounded-2xl border border-[#DED5C5] bg-[#FFFDF8] p-4 sm:p-9 shadow-sm"
             >
               <h3 className="text-lg font-bold text-[#12372A]">
                 Student Admission Enquiry Form
@@ -1247,7 +1252,7 @@ export default function Page() {
 
                 <button
                   type="submit"
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#12372A] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#FAF5EC] shadow-xs transition hover:bg-[#1C4B3A] active:scale-95"
+                  className="inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-full bg-[#12372A] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-[#FAF5EC] shadow-xs transition hover:bg-[#1C4B3A] active:scale-95"
                 >
                   <span>Send Enquiry</span>
                   <Send className="size-3.5" />
@@ -1308,7 +1313,7 @@ export default function Page() {
             </div>
               
             {/* Quick Links */}
-            <div className="grid grid-cols-2 gap-8 text-xs sm:grid-cols-3">
+            <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-6 sm:gap-8 text-xs sm:grid-cols-3">
               <div>
                 <p className="font-bold uppercase tracking-wider text-[#FAF5EC]">Navigation</p>
                 <div className="mt-3 flex flex-col gap-2 text-[#FAF5EC]/70">

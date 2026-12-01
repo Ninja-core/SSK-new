@@ -46,41 +46,48 @@ export function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-10 relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center p-3 sm:p-6 lg:p-10 relative overflow-hidden">
       {/* Background soft ambient blobs */}
       <div className="fixed -top-32 -left-32 size-96 rounded-full bg-[#EAF3EC] blur-3xl opacity-80 pointer-events-none" />
       <div className="fixed top-1/2 -right-32 size-96 rounded-full bg-[#E3EEF8] blur-3xl opacity-80 pointer-events-none" />
       <div className="fixed -bottom-32 left-1/3 size-96 rounded-full bg-[#F4E04D]/15 blur-3xl opacity-60 pointer-events-none" />
 
       {/* Main Glass Split Container (32px radius) */}
-      <div className="w-full max-w-4xl admin-glass-container rounded-[32px] p-2.5 sm:p-3 shadow-2xl relative z-10 transition-all duration-300">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+      <div className="w-full max-w-4xl admin-glass-container rounded-[24px] sm:rounded-[32px] p-2 sm:p-3 shadow-2xl relative z-10 transition-all duration-300">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 sm:gap-2.5 items-stretch">
           {/* ========================================================= */}
           {/* LEFT PANEL: Pastel Gradient Showcase                      */}
           {/* ========================================================= */}
-          <div className="lg:col-span-5 rounded-[26px] bg-gradient-to-br from-[#EAF3EC] via-[#F8F4EA] to-[#E3EEF8] p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden border border-white/70 shadow-xs">
+          <div className="lg:col-span-5 rounded-[20px] sm:rounded-[26px] bg-gradient-to-br from-[#EAF3EC] via-[#F8F4EA] to-[#E3EEF8] p-4 sm:p-6 lg:p-8 flex flex-col justify-between relative overflow-hidden border border-white/70 shadow-xs">
             {/* Subtle decorative circles */}
             <div className="absolute -top-12 -right-12 size-44 rounded-full bg-white/40 blur-xl pointer-events-none" />
             <div className="absolute -bottom-10 -left-10 size-40 rounded-full bg-[#E8A33D]/10 blur-xl pointer-events-none" />
 
             <div className="relative z-10">
-              {/* Logo block */}
-              <div className="flex items-center gap-3">
-                <div className="size-12 rounded-2xl bg-[#13321F] p-2 shadow-sm flex items-center justify-center border border-[#1F5A3A]">
-                  <img src="/image14.png" alt="SSK Logo" className="size-full object-contain" />
+              {/* Logo block + compact mobile badge */}
+              <div className="flex items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                  <div className="size-10 sm:size-12 rounded-xl sm:rounded-2xl bg-[#13321F] p-1.5 sm:p-2 shadow-sm flex items-center justify-center border border-[#1F5A3A] shrink-0">
+                    <img src="/image14.png" alt="SSK Logo" className="size-full object-contain" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-sm sm:text-base font-extrabold text-[#13321F] tracking-tight leading-tight truncate">
+                      SSK Professional
+                    </h3>
+                    <span className="text-[9px] sm:text-[10px] font-bold text-[#6B7A70] uppercase tracking-wider block truncate">
+                      Coaching Classes &bull; Ramgarh
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="text-base font-extrabold text-[#13321F] tracking-tight leading-tight">
-                    SSK Professional
-                  </h3>
-                  <span className="text-[10px] font-bold text-[#6B7A70] uppercase tracking-wider block">
-                    Coaching Classes &bull; Ramgarh
-                  </span>
-                </div>
+
+                <span className="lg:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/85 border border-white text-[#13321F] text-[9px] font-black uppercase tracking-wider shadow-2xs shrink-0">
+                  <ShieldCheck className="size-3 text-[#E8A33D]" />
+                  <span>Admin</span>
+                </span>
               </div>
 
-              {/* Tag & Heading */}
-              <div className="mt-8">
+              {/* Tag & Heading (shown on web/desktop lg+, condensed on mobile so Sign In stays above the fold) */}
+              <div className="hidden lg:block mt-8">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 border border-white text-[#13321F] text-[10px] font-black uppercase tracking-wider shadow-2xs">
                   <ShieldCheck className="size-3 text-[#E8A33D]" />
                   Owner & Admin Access
@@ -94,8 +101,8 @@ export function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
                 </p>
               </div>
 
-              {/* Feature Highlights Pills */}
-              <div className="mt-6 space-y-2">
+              {/* Feature Highlights Pills (desktop only so mobile doesn't need to scroll for Sign In) */}
+              <div className="hidden lg:block mt-6 space-y-2">
                 <div className="flex items-center gap-2 text-xs font-semibold text-[#13321F] bg-white/60 backdrop-blur-xs px-3 py-2 rounded-xl border border-white/70">
                   <CheckCircle2 className="size-3.5 text-[#2E9E6B] shrink-0" />
                   <span>Curriculum & Lecture Notes Management</span>
@@ -111,8 +118,8 @@ export function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
               </div>
             </div>
 
-            {/* Bottom Security Note */}
-            <div className="mt-8 pt-4 border-t border-[#13321F]/10 flex items-center justify-between text-[11px] text-[#6B7A70] relative z-10">
+            {/* Bottom Security Note (desktop only) */}
+            <div className="hidden lg:flex mt-8 pt-4 border-t border-[#13321F]/10 items-center justify-between text-[11px] text-[#6B7A70] relative z-10">
               <span>Authorized Faculty Only</span>
               <span className="font-semibold text-[#13321F]">SSK Cloud Console</span>
             </div>
@@ -121,7 +128,7 @@ export function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
           {/* ========================================================= */}
           {/* RIGHT PANEL: Clean White Form Card                        */}
           {/* ========================================================= */}
-          <div className="lg:col-span-7 rounded-[26px] bg-white/95 backdrop-blur-md p-6 sm:p-8 lg:p-10 flex flex-col justify-between border border-white/90 shadow-xs">
+          <div className="lg:col-span-7 rounded-[20px] sm:rounded-[26px] bg-white/95 backdrop-blur-md p-5 sm:p-8 lg:p-10 flex flex-col justify-between border border-white/90 shadow-xs">
             <div>
               {/* Form Title */}
               <div className="flex items-center justify-between">
@@ -147,7 +154,7 @@ export function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
               )}
 
               {/* Form Fields */}
-              <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+              <form onSubmit={handleSubmit} className="mt-4 sm:mt-6 space-y-3.5 sm:space-y-4">
                 {/* User ID Field */}
                 <div>
                   <label
@@ -237,7 +244,7 @@ export function AdminLogin({ onLoginSuccess }: AdminLoginProps) {
             </div>
 
             {/* Bottom Footer Note */}
-            <div className="mt-8 pt-4 border-t border-[#E6DFCC]/50 text-center text-[11px] text-[#6B7A70]">
+            <div className="mt-5 sm:mt-8 pt-3.5 sm:pt-4 border-t border-[#E6DFCC]/50 text-center text-[11px] text-[#6B7A70]">
               SSK Coaching Classes &bull; Near Post Office, Ramgarh, J&K
             </div>
           </div>

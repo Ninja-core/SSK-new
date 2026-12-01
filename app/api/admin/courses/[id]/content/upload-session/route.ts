@@ -20,6 +20,7 @@ export async function POST(
     const rawType = String(body?.type || 'pdf').toLowerCase()
     const type: CourseContentType = rawType === 'video' ? 'video' : 'pdf'
 
+    const origin = req.headers.get('origin') || undefined
     const session = await createContentUploadSession({
       courseId: id,
       chapterId: String(body?.chapterId || 'chap_1'),
@@ -27,6 +28,7 @@ export async function POST(
       fileName: String(body?.fileName || ''),
       mimeType: String(body?.mimeType || ''),
       fileSize: Number(body?.fileSize || 0),
+      origin,
     })
 
     return NextResponse.json({

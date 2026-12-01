@@ -65,11 +65,11 @@ export function AdminPageHeader({
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
         <button
           onClick={onRefresh}
           disabled={refreshing}
-          className="admin-pill-btn h-10 px-3.5 rounded-full bg-white border border-[#E6DFCC] text-xs font-bold text-[#13321F] hover:bg-[#F8F4EA] transition shadow-2xs flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+          className="admin-pill-btn flex-1 sm:flex-initial h-10 px-3.5 rounded-full bg-white border border-[#E6DFCC] text-xs font-bold text-[#13321F] hover:bg-[#F8F4EA] transition shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 whitespace-nowrap"
           title="Refresh data from Firebase"
         >
           <RefreshCw className={`size-3.5 text-[#13321F] ${refreshing ? 'animate-spin' : ''}`} />
@@ -80,7 +80,7 @@ export function AdminPageHeader({
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="admin-pill-btn h-10 px-4 rounded-full bg-[#13321F] text-xs font-bold text-white hover:bg-[#1C4B3A] transition shadow-md flex items-center gap-1.5"
+          className="admin-pill-btn flex-1 sm:flex-initial h-10 px-4 rounded-full bg-[#13321F] text-xs font-bold text-white hover:bg-[#1C4B3A] transition shadow-md flex items-center justify-center gap-1.5 whitespace-nowrap"
         >
           <span>View Live Site</span>
           <ExternalLink className="size-3 text-[#E8A33D]" />

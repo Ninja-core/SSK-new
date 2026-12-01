@@ -32,6 +32,7 @@ import {
   Check,
   ExternalLink,
   CreditCard,
+  Play,
 } from 'lucide-react'
 
 interface CourseContentManagerProps {
@@ -539,7 +540,7 @@ export function CourseContentManager({
       />
 
       {/* Compact Toolbar Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-[24px] bg-white/95 border border-[#E6DFCC] shadow-2xs">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-3.5 sm:p-5 rounded-[22px] sm:rounded-[24px] bg-white/95 border border-[#E6DFCC] shadow-2xs">
         <div className="flex items-center gap-3.5">
           {!embeddedInWizard && onBack && (
             <button
@@ -566,7 +567,7 @@ export function CourseContentManager({
           <button
             type="button"
             onClick={() => openUploadModal('video', chapters[0]?.id)}
-            className="admin-pill-btn h-10 px-4 rounded-full bg-[#13321F] text-white text-xs font-bold hover:bg-[#1C4B3A] shadow-sm flex items-center gap-1.5 cursor-pointer"
+            className="admin-pill-btn flex-1 sm:flex-initial justify-center h-10 px-4 rounded-full bg-[#13321F] text-white text-xs font-bold hover:bg-[#1C4B3A] shadow-sm flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <Video className="size-3.5 text-[#E8A33D]" />
             <span>+ Upload Video</span>
@@ -575,7 +576,7 @@ export function CourseContentManager({
           <button
             type="button"
             onClick={() => openUploadModal('pdf', chapters[0]?.id)}
-            className="admin-pill-btn h-10 px-4 rounded-full bg-[#E8A33D] text-[#13321F] text-xs font-black hover:bg-[#d8942f] shadow-sm flex items-center gap-1.5 cursor-pointer"
+            className="admin-pill-btn flex-1 sm:flex-initial justify-center h-10 px-4 rounded-full bg-[#E8A33D] text-[#13321F] text-xs font-black hover:bg-[#d8942f] shadow-sm flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <FileText className="size-3.5" />
             <span>+ Upload PDF</span>
@@ -584,7 +585,7 @@ export function CourseContentManager({
           <button
             type="button"
             onClick={() => setAddingChapter(true)}
-            className="admin-pill-btn h-10 px-4 rounded-full bg-white border border-[#E6DFCC] text-[#13321F] text-xs font-bold hover:bg-[#F8F4EA] flex items-center gap-1.5 cursor-pointer"
+            className="admin-pill-btn w-full sm:w-auto justify-center h-10 px-4 rounded-full bg-white border border-[#E6DFCC] text-[#13321F] text-xs font-bold hover:bg-[#F8F4EA] flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
           >
             <Plus className="size-3.5" />
             <span>Add Chapter</span>
@@ -754,49 +755,119 @@ export function CourseContentManager({
                       chapterItems.map((item, itemIdx) => {
                         const isVideo = item.type === 'video'
                         const isReplacingThis = replacingId === item.id
+                        const adminMediaUrl = `/api/admin/courses/${encodeURIComponent(course.id)}/content/${encodeURIComponent(item.id)}`
 
                         return (
                           <div
                             key={item.id}
-                            className="p-3 rounded-2xl bg-[#FAF7F0]/75 border border-[#E6DFCC] hover:border-[#13321F]/30 transition space-y-2"
+                            className="p-3 rounded-2xl bg-[#FAF7F0]/80 border border-[#E6DFCC] hover:border-[#13321F]/35 transition space-y-2.5"
                           >
-                            <div className="flex items-start gap-2.5">
-                              <div
-                                className={`size-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
-                                  isVideo
-                                    ? 'bg-[#13321F] text-[#E8A33D]'
-                                    : 'bg-white text-[#8A5D14] border border-[#E8A33D]/40'
-                                }`}
-                              >
-                                {isVideo ? <Video className="size-3.5" /> : <FileText className="size-3.5" />}
-                              </div>
+                            {isVideo ? (
+                              <>
+                                {/* Video Frontpage Thumbnail — click anywhere to watch directly */}
+                                <button
+                                  type="button"
+                                  onClick={() => setPreviewItem(item)}
+                                  className="group/vid relative w-full aspect-video rounded-xl overflow-hidden bg-[#13321F] border border-[#13321F]/15 block cursor-pointer text-left"
+                                  title="Click to watch video"
+                                >
+                                  <video
+                                    src={`${adminMediaUrl}#t=0.5`}
+                                    preload="metadata"
+                                    muted
+                                    playsInline
+                                    className="size-full object-cover transition-transform duration-300 group-hover/vid:scale-[1.03]"
+                                  />
+                                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-black/25" />
 
-                              <div className="min-w-0 flex-1">
-                                <h5 className="text-xs font-black text-[#13321F] leading-snug line-clamp-1">
-                                  {item.title}
-                                </h5>
-                                <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                                  {item.isFreePreview ? (
-                                    <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                      <Unlock className="size-2.5" />
-                                      Free
+                                  {/* Centered Play Badge */}
+                                  <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                                    <span className="size-11 rounded-full bg-white/95 text-[#13321F] shadow-lg flex items-center justify-center transition-transform duration-200 group-hover/vid:scale-110">
+                                      <Play className="size-4.5 fill-current ml-0.5" />
                                     </span>
-                                  ) : (
-                                    <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
-                                      <Lock className="size-2.5" />
-                                      {item.price > 0 ? `₹${item.price}` : 'Paid'}
-                                    </span>
-                                  )}
-                                  {!item.isFreePreview && item.paymentUrl && (
-                                    <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAF3EC] text-[#1F5A3A]">
-                                      <CreditCard className="size-2.5" />
-                                      Link Set
-                                    </span>
-                                  )}
-                                  <span className="text-[10px] text-[#6B7A70]">{item.fileSizeFormatted}</span>
+                                  </span>
+
+                                  {/* Top-left Access Badge */}
+                                  <span className="pointer-events-none absolute top-2 left-2">
+                                    {item.isFreePreview ? (
+                                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50/95 text-emerald-800 shadow-2xs">
+                                        <Unlock className="size-2.5" />
+                                        Free
+                                      </span>
+                                    ) : (
+                                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FEF8EA]/95 text-[#8A5D14] shadow-2xs">
+                                        <Lock className="size-2.5" />
+                                        {item.price > 0 ? `₹${item.price}` : 'Paid'}
+                                      </span>
+                                    )}
+                                  </span>
+
+                                  {/* Bottom Size / Duration */}
+                                  <span className="pointer-events-none absolute bottom-2 right-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/60 text-white backdrop-blur-xs">
+                                    {item.duration ? `${item.duration} • ` : ''}{item.fileSizeFormatted}
+                                  </span>
+                                </button>
+
+                                <div className="flex items-center justify-between gap-2 px-0.5">
+                                  <div className="min-w-0 flex-1">
+                                    <h5 className="text-xs font-black text-[#13321F] leading-snug line-clamp-1">
+                                      {item.title}
+                                    </h5>
+                                    <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                                      {!item.isFreePreview && item.paymentUrl && (
+                                        <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAF3EC] text-[#1F5A3A]">
+                                          <CreditCard className="size-2.5" />
+                                          Link Set
+                                        </span>
+                                      )}
+                                      {item.description && (
+                                        <span className="text-[10px] text-[#6B7A70] line-clamp-1">
+                                          {item.description}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
                                 </div>
-                              </div>
-                            </div>
+                              </>
+                            ) : (
+                              /* PDF / Document Front Row — click to open directly */
+                              <button
+                                type="button"
+                                onClick={() => setPreviewItem(item)}
+                                className="w-full flex items-start gap-2.5 text-left cursor-pointer group/doc"
+                                title="Click to view document"
+                              >
+                                <div className="size-9 rounded-lg flex items-center justify-center shrink-0 mt-0.5 bg-white text-[#8A5D14] border border-[#E8A33D]/40 group-hover/doc:bg-[#13321F] group-hover/doc:text-[#E8A33D] transition">
+                                  <FileText className="size-4" />
+                                </div>
+
+                                <div className="min-w-0 flex-1">
+                                  <h5 className="text-xs font-black text-[#13321F] leading-snug line-clamp-1 group-hover/doc:underline">
+                                    {item.title}
+                                  </h5>
+                                  <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                    {item.isFreePreview ? (
+                                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        <Unlock className="size-2.5" />
+                                        Free
+                                      </span>
+                                    ) : (
+                                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">
+                                        <Lock className="size-2.5" />
+                                        {item.price > 0 ? `₹${item.price}` : 'Paid'}
+                                      </span>
+                                    )}
+                                    {!item.isFreePreview && item.paymentUrl && (
+                                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAF3EC] text-[#1F5A3A]">
+                                        <CreditCard className="size-2.5" />
+                                        Link Set
+                                      </span>
+                                    )}
+                                    <span className="text-[10px] text-[#6B7A70]">{item.fileSizeFormatted}</span>
+                                  </div>
+                                </div>
+                              </button>
+                            )}
 
                             {isReplacingThis && replaceProgress !== null && (
                               <div>
@@ -813,34 +884,27 @@ export function CourseContentManager({
                               </div>
                             )}
 
-                            {/* Compact Action Row */}
-                            <div className="flex flex-wrap items-center justify-between gap-1 pt-1.5 border-t border-[#E6DFCC]/60">
-                              <div className="flex items-center gap-1">
-                                <button
-                                  type="button"
-                                  onClick={() => setPreviewItem(item)}
-                                  className="px-2 py-1 rounded-full bg-white border border-[#E6DFCC] text-[10px] font-bold text-[#13321F] hover:bg-[#13321F] hover:text-white transition cursor-pointer"
-                                >
-                                  Preview
-                                </button>
+                            {/* Clean Single-Line Action Row */}
+                            <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E6DFCC]/60">
+                              <div className="flex items-center gap-1.5">
                                 <button
                                   type="button"
                                   onClick={() => openEditItem(item)}
-                                  className="px-2 py-1 rounded-full bg-white border border-[#E6DFCC] text-[10px] font-bold text-[#13321F] hover:bg-[#F8F4EA] transition cursor-pointer"
+                                  className="px-2.5 py-1 rounded-full bg-white border border-[#E6DFCC] text-[10px] font-bold text-[#13321F] hover:bg-[#F8F4EA] transition cursor-pointer whitespace-nowrap"
                                 >
-                                  Edit / Link
+                                  Edit &amp; Link
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => triggerReplaceFile(item)}
                                   disabled={isReplacingThis}
-                                  className="px-2 py-1 rounded-full bg-white border border-[#E8A33D]/40 text-[10px] font-bold text-[#8A5D14] hover:bg-[#FEF8EA] transition cursor-pointer disabled:opacity-50"
+                                  className="px-2.5 py-1 rounded-full bg-white border border-[#E8A33D]/40 text-[10px] font-bold text-[#8A5D14] hover:bg-[#FEF8EA] transition cursor-pointer disabled:opacity-50 whitespace-nowrap"
                                 >
                                   Replace
                                 </button>
                               </div>
 
-                              <div className="flex items-center gap-1">
+                              <div className="flex items-center gap-1 shrink-0">
                                 <button
                                   type="button"
                                   onClick={() => handleMoveItemInChapter(chapterItems, itemIdx, -1)}
@@ -932,9 +996,9 @@ export function CourseContentManager({
       {/* 2-STEP UPLOAD MODAL (TextArea for Chapter + Payment Link Step)  */}
       {/* =============================================================== */}
       {uploadOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs overflow-y-auto">
-          <div className="relative w-full max-w-xl bg-[#FAF7F0] rounded-[28px] border border-[#E6DFCC] shadow-2xl overflow-hidden my-6">
-            <div className="px-6 py-4 bg-white border-b border-[#E6DFCC] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/55 backdrop-blur-xs overflow-y-auto">
+          <div className="relative w-full max-w-xl bg-[#FAF7F0] rounded-[24px] sm:rounded-[28px] border border-[#E6DFCC] shadow-2xl overflow-hidden my-3 sm:my-6">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-white border-b border-[#E6DFCC] flex items-center justify-between gap-2">
               <div className="flex items-center gap-3">
                 <div className="size-10 rounded-2xl bg-[#13321F] flex items-center justify-center text-[#E8A33D]">
                   {uploadType === 'video' ? <Video className="size-5" /> : <FileText className="size-5" />}
@@ -963,7 +1027,7 @@ export function CourseContentManager({
               </button>
             </div>
 
-            <form onSubmit={handleUploadSubmit} className="p-6 space-y-4 max-h-[78vh] overflow-y-auto">
+            <form onSubmit={handleUploadSubmit} className="p-4 sm:p-6 space-y-4 max-h-[82vh] sm:max-h-[78vh] overflow-y-auto">
               {uploadError && (
                 <div className="flex items-center gap-2 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
                   <AlertCircle className="size-4 shrink-0 text-rose-600" />
@@ -1278,9 +1342,9 @@ export function CourseContentManager({
       {/* EDIT ITEM METADATA & PAYMENT LINK MODAL (Textarea for Chapter)  */}
       {/* =============================================================== */}
       {editingItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55 backdrop-blur-xs overflow-y-auto">
-          <div className="w-full max-w-lg bg-[#FAF7F0] rounded-[28px] border border-[#E6DFCC] shadow-2xl overflow-hidden my-6">
-            <div className="px-6 py-4 bg-white border-b border-[#E6DFCC] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/55 backdrop-blur-xs overflow-y-auto">
+          <div className="w-full max-w-lg bg-[#FAF7F0] rounded-[24px] sm:rounded-[28px] border border-[#E6DFCC] shadow-2xl overflow-hidden my-3 sm:my-6">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-white border-b border-[#E6DFCC] flex items-center justify-between gap-2">
               <h3 className="text-base font-black text-[#13321F]">
                 Edit {editingItem.type === 'video' ? 'Video' : 'PDF'} &amp; Payment Link
               </h3>
@@ -1293,7 +1357,7 @@ export function CourseContentManager({
               </button>
             </div>
 
-            <form onSubmit={handleSaveItemEdit} className="p-6 space-y-4 max-h-[78vh] overflow-y-auto">
+            <form onSubmit={handleSaveItemEdit} className="p-4 sm:p-6 space-y-4 max-h-[82vh] sm:max-h-[78vh] overflow-y-auto">
               {editError && (
                 <div className="flex items-center gap-2 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
                   <AlertCircle className="size-4 shrink-0 text-rose-600" />
@@ -1445,10 +1509,10 @@ export function CourseContentManager({
 
       {/* INLINE FILE PREVIEW MODAL */}
       {previewItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-          <div className="w-full max-w-4xl bg-white rounded-[28px] border border-[#E6DFCC] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="px-5 py-3.5 bg-[#13321F] text-white flex items-center justify-between gap-3">
-              <div className="min-w-0">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/70 backdrop-blur-xs">
+          <div className="w-full max-w-4xl bg-white rounded-[22px] sm:rounded-[28px] border border-[#E6DFCC] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="px-4 sm:px-5 py-3 sm:py-3.5 bg-[#13321F] text-white flex flex-wrap items-center justify-between gap-2.5">
+              <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold truncate">{previewItem.title}</p>
                 <p className="text-[11px] text-white/70 truncate">
                   {previewItem.originalFileName} &bull; {previewItem.fileSizeFormatted}
@@ -1457,7 +1521,7 @@ export function CourseContentManager({
               <div className="flex items-center gap-2 shrink-0">
                 <a
                   href={`/api/admin/courses/${encodeURIComponent(course.id)}/content/${encodeURIComponent(previewItem.id)}?download=1`}
-                  className="px-3 py-1.5 rounded-full bg-[#E8A33D] text-[#13321F] text-xs font-bold flex items-center gap-1"
+                  className="px-3 py-1.5 rounded-full bg-[#E8A33D] text-[#13321F] text-xs font-bold flex items-center gap-1 whitespace-nowrap"
                 >
                   <Download className="size-3.5" />
                   <span>Download</span>
@@ -1466,7 +1530,7 @@ export function CourseContentManager({
                   href={`/api/admin/courses/${encodeURIComponent(course.id)}/content/${encodeURIComponent(previewItem.id)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-3 py-1.5 rounded-full bg-white/15 text-white text-xs font-bold flex items-center gap-1"
+                  className="hidden sm:flex px-3 py-1.5 rounded-full bg-white/15 text-white text-xs font-bold items-center gap-1 whitespace-nowrap"
                 >
                   <ExternalLink className="size-3.5" />
                   <span>New Tab</span>
@@ -1481,19 +1545,20 @@ export function CourseContentManager({
               </div>
             </div>
 
-            <div className="flex-1 bg-black/95 flex items-center justify-center min-h-[380px] overflow-auto">
+            <div className="flex-1 bg-black/95 flex items-center justify-center min-h-[240px] sm:min-h-[380px] overflow-auto">
               {previewItem.type === 'video' ? (
                 <video
                   controls
                   autoPlay
-                  className="w-full max-h-[75vh]"
+                  playsInline
+                  className="w-full max-h-[68vh] sm:max-h-[75vh]"
                   src={`/api/admin/courses/${encodeURIComponent(course.id)}/content/${encodeURIComponent(previewItem.id)}`}
                 />
               ) : (
                 <iframe
                   src={`/api/admin/courses/${encodeURIComponent(course.id)}/content/${encodeURIComponent(previewItem.id)}#toolbar=1`}
                   title={previewItem.title}
-                  className="w-full h-[75vh] bg-white border-0"
+                  className="w-full h-[68vh] sm:h-[75vh] bg-white border-0"
                 />
               )}
             </div>

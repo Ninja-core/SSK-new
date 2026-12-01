@@ -157,7 +157,7 @@ function AdminAppInner() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col relative pb-20 lg:pb-10 pt-3">
+    <div className="min-h-screen overflow-x-clip flex flex-col relative pb-12 lg:pb-10 pt-2.5 sm:pt-3">
       <AdminTopMenu
         currentTab={activeTab}
         onSelectTab={handleSelectTab}
@@ -174,8 +174,8 @@ function AdminAppInner() {
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      <div className="flex-1 w-full max-w-[1800px] mx-auto px-3 sm:px-6 lg:pl-64 lg:pr-8 my-3 sm:my-5">
-        <div className="admin-glass-container rounded-[32px] p-5 sm:p-7 lg:p-9 shadow-[0_20px_50px_rgba(19,50,31,0.06)] min-h-[calc(100vh-130px)] flex flex-col border border-white/80">
+      <div className="flex-1 w-full max-w-[1800px] mx-auto px-2.5 sm:px-6 lg:pl-64 lg:pr-8 my-3 sm:my-5">
+        <div className="admin-glass-container rounded-2xl sm:rounded-[32px] p-4 sm:p-7 lg:p-9 shadow-[0_20px_50px_rgba(19,50,31,0.06)] min-h-[calc(100vh-130px)] flex flex-col border border-white/80">
           <AdminPageHeader
             currentTab={activeTab}
             onBack={() => handleSelectTab('dashboard')}

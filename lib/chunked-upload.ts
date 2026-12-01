@@ -1,8 +1,10 @@
 import type { CourseContentCategory, CourseContentItem, CourseContentType } from '@/lib/course-types'
 
-// GCS resumable upload requires non-final chunks to be a multiple of 256 KB (262,144 bytes).
-// 3 MB (12 * 256 KB) stays safely below any proxy/serverless request body limit while remaining fast.
-const CHUNK_SIZE_BYTES = 3 * 1024 * 1024
+// Direct browser-to-GCS upload uses 32 MB chunks for smooth real-time progress and fault tolerance.
+// Proxy fallback uses 16 MB chunks (safely below Cloud Run's 32 MB request body limit).
+// Both are exact multiples of 256 KB (262,144 bytes) required by GCS resumable uploads.
+const DIRECT_CHUNK_SIZE_BYTES = 32 * 1024 * 1024
+const PROXY_CHUNK_SIZE_BYTES = 16 * 1024 * 1024
 
 export interface ChunkedUploadParams {
   courseId: string
@@ -22,6 +24,126 @@ export interface ChunkedUploadParams {
   published: boolean
   replaceContentId?: string
   onProgress?: (percent: number) => void
+}
+
+function uploadDirectChunkXhr(
+  sessionUri: string,
+  blob: Blob,
+  contentRange: string,
+  onChunkBytes: (loaded: number) => void
+): Promise<{ status: number }> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('PUT', sessionUri, true)
+    xhr.setRequestHeader('Content-Range', contentRange)
+
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) {
+        onChunkBytes(e.loaded)
+      }
+    }
+
+    xhr.onload = () => {
+      // GCS returns 308 Resume Incomplete for non-final chunks, or 200/201 on completion
+      if (xhr.status === 308 || (xhr.status >= 200 && xhr.status < 300)) {
+        resolve({ status: xhr.status })
+      } else {
+        reject(new Error(`Direct Storage upload failed (HTTP ${xhr.status}).`))
+      }
+    }
+
+    xhr.onerror = () => {
+      reject(new Error('DIRECT_CORS_OR_NETWORK_ERROR'))
+    }
+
+    xhr.ontimeout = () => {
+      reject(new Error('Upload timed out while sending chunk to Firebase Storage.'))
+    }
+
+    xhr.send(blob)
+  })
+}
+
+async function uploadViaDirectGcs(
+  file: File,
+  sessionUri: string,
+  onProgress?: (percent: number) => void
+): Promise<void> {
+  const totalSize = file.size
+  let offset = 0
+
+  while (offset < totalSize) {
+    const end = Math.min(offset + DIRECT_CHUNK_SIZE_BYTES, totalSize)
+    const blob = file.slice(offset, end)
+    const contentRange = `bytes ${offset}-${end - 1}/${totalSize}`
+
+    try {
+      await uploadDirectChunkXhr(sessionUri, blob, contentRange, (loadedBytes) => {
+        const uploaded = Math.min(totalSize, offset + loadedBytes)
+        onProgress?.(Math.min(95, Math.max(1, Math.round((uploaded / totalSize) * 95))))
+      })
+    } catch (err: any) {
+      // If chunk 0 failed with network/CORS, bubble up so caller falls back to server proxy.
+      if (offset === 0) {
+        throw err
+      }
+      // For subsequent chunks, retry once on transient network blip before failing.
+      try {
+        await uploadDirectChunkXhr(sessionUri, blob, contentRange, (loadedBytes) => {
+          const uploaded = Math.min(totalSize, offset + loadedBytes)
+          onProgress?.(Math.min(95, Math.max(1, Math.round((uploaded / totalSize) * 95))))
+        })
+      } catch (retryErr: any) {
+        if (retryErr?.message === 'DIRECT_CORS_OR_NETWORK_ERROR') {
+          throw new Error('Network connection was interrupted during upload. Please retry.')
+        }
+        throw retryErr
+      }
+    }
+
+    offset = end
+    onProgress?.(Math.min(95, Math.max(1, Math.round((offset / totalSize) * 95))))
+  }
+}
+
+async function uploadViaServerProxy(
+  courseId: string,
+  file: File,
+  sessionUri: string,
+  onProgress?: (percent: number) => void
+): Promise<void> {
+  const totalSize = file.size
+  let offset = 0
+
+  while (offset < totalSize) {
+    const end = Math.min(offset + PROXY_CHUNK_SIZE_BYTES, totalSize)
+    const blob = file.slice(offset, end)
+    const contentRange = `bytes ${offset}-${end - 1}/${totalSize}`
+
+    const chunkRes = await fetch(
+      `/api/admin/courses/${encodeURIComponent(courseId)}/content/upload-chunk`,
+      {
+        method: 'PUT',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/octet-stream',
+          'x-upload-session-uri': sessionUri,
+          'x-content-range': contentRange,
+        },
+        body: blob,
+      }
+    )
+
+    const chunkData = await chunkRes.json().catch(() => ({}))
+    if (!chunkRes.ok || !chunkData.success) {
+      throw new Error(
+        chunkData.error || `Upload failed at ${Math.round((offset / totalSize) * 100)}% (HTTP ${chunkRes.status}).`
+      )
+    }
+
+    offset = end
+    onProgress?.(Math.min(95, Math.max(1, Math.round((offset / totalSize) * 95))))
+  }
 }
 
 export async function uploadCourseFileChunked(params: ChunkedUploadParams): Promise<CourseContentItem> {
@@ -51,36 +173,15 @@ export async function uploadCourseFileChunked(params: ChunkedUploadParams): Prom
 
   const { sessionUri, storagePath } = sessionData as { sessionUri: string; storagePath: string }
 
-  // 2. Stream file in 3 MB chunks through authenticated server proxy
-  const totalSize = file.size
-  let offset = 0
-
-  while (offset < totalSize) {
-    const end = Math.min(offset + CHUNK_SIZE_BYTES, totalSize)
-    const blob = file.slice(offset, end)
-    const contentRange = `bytes ${offset}-${end - 1}/${totalSize}`
-
-    const chunkRes = await fetch(
-      `/api/admin/courses/${encodeURIComponent(courseId)}/content/upload-chunk`,
-      {
-        method: 'PUT',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/octet-stream',
-          'x-upload-session-uri': sessionUri,
-          'x-content-range': contentRange,
-        },
-        body: blob,
-      }
-    )
-
-    const chunkData = await chunkRes.json().catch(() => ({}))
-    if (!chunkRes.ok || !chunkData.success) {
-      throw new Error(chunkData.error || `Upload failed at ${Math.round((offset / totalSize) * 100)}% (HTTP ${chunkRes.status}).`)
+  // 2. Upload directly to Firebase Storage at full speed; fall back to server proxy only if blocked on byte 0
+  try {
+    await uploadViaDirectGcs(file, sessionUri, onProgress)
+  } catch (err: any) {
+    if (err?.message === 'DIRECT_CORS_OR_NETWORK_ERROR') {
+      await uploadViaServerProxy(courseId, file, sessionUri, onProgress)
+    } else {
+      throw err
     }
-
-    offset = end
-    onProgress?.(Math.min(95, Math.round((offset / totalSize) * 95)))
   }
 
   // 3. Register metadata in Cloud Firestore

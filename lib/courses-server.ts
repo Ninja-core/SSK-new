@@ -600,6 +600,7 @@ export async function createContentUploadSession(params: {
   fileName: string
   mimeType: string
   fileSize: number
+  origin?: string
 }): Promise<{ sessionUri: string; storagePath: string }> {
   validateCourseUploadMeta({
     fileName: params.fileName,
@@ -620,6 +621,7 @@ export async function createContentUploadSession(params: {
   const { bucket } = await getServerStorage()
   const storageFile = bucket.file(storagePath)
   const [sessionUri] = await storageFile.createResumableUpload({
+    ...(params.origin ? { origin: params.origin } : {}),
     metadata: {
       contentType: params.mimeType || (params.type === 'video' ? 'video/mp4' : 'application/pdf'),
     },

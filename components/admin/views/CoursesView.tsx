@@ -21,6 +21,8 @@ import {
   Check,
   CreditCard,
   Upload,
+  ExternalLink,
+  Play,
 } from 'lucide-react'
 
 interface CoursesViewProps {
@@ -311,7 +313,7 @@ export function CoursesView({
                     type="button"
                     disabled={!canClick}
                     onClick={() => canClick && setWizardStep(item.step)}
-                    className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold transition ${
+                    className={`inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold whitespace-nowrap transition ${
                       isCurrent
                         ? 'bg-[#13321F] text-white shadow-xs'
                         : isCompleted
@@ -343,7 +345,7 @@ export function CoursesView({
 
         {/* STEP 1: COURSE INFORMATION (2-Column Spacious Layout matching reference) */}
         {wizardStep === 1 && (
-          <div className="admin-glass-card rounded-[28px] p-6 sm:p-8 border border-[#E6DFCC] shadow-sm space-y-6">
+          <div className="admin-glass-card rounded-[24px] sm:rounded-[28px] p-4 sm:p-8 border border-[#E6DFCC] shadow-sm space-y-6">
             {formError && (
               <div className="flex items-center gap-2 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
                 <AlertCircle className="size-4 shrink-0 text-rose-600" />
@@ -490,11 +492,11 @@ export function CoursesView({
               }}
             />
 
-            <div className="flex items-center justify-between pt-2">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => setWizardStep(1)}
-                className="admin-pill-btn px-5 py-2.5 rounded-full border border-[#DED5C5] bg-white text-xs font-bold text-[#13321F] hover:bg-[#F8F4EA] cursor-pointer"
+                className="admin-pill-btn flex-1 sm:flex-initial justify-center px-4 sm:px-5 py-2.5 rounded-full border border-[#DED5C5] bg-white text-xs font-bold text-[#13321F] hover:bg-[#F8F4EA] cursor-pointer whitespace-nowrap"
               >
                 &larr; Course Info
               </button>
@@ -502,7 +504,7 @@ export function CoursesView({
               <button
                 type="button"
                 onClick={() => setWizardStep(3)}
-                className="admin-pill-btn px-6 py-2.5 rounded-full bg-[#13321F] text-white text-xs font-bold hover:bg-[#1C4B3A] shadow-md flex items-center gap-2 cursor-pointer"
+                className="admin-pill-btn flex-1 sm:flex-initial justify-center px-5 sm:px-6 py-2.5 rounded-full bg-[#13321F] text-white text-xs font-bold hover:bg-[#1C4B3A] shadow-md flex items-center gap-2 cursor-pointer whitespace-nowrap"
               >
                 <span>Continue to Publish</span>
                 <ArrowRight className="size-4 text-[#E8A33D]" />
@@ -513,7 +515,7 @@ export function CoursesView({
 
         {/* STEP 3: REVIEW & PUBLISH */}
         {wizardStep === 3 && activeCourse && (
-          <div className="admin-glass-card rounded-[28px] p-6 sm:p-8 border border-[#E6DFCC] shadow-sm space-y-6">
+          <div className="admin-glass-card rounded-[24px] sm:rounded-[28px] p-4 sm:p-8 border border-[#E6DFCC] shadow-sm space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E6DFCC]/70">
               <div>
                 <h3 className="text-lg font-black text-[#13321F]">Review &amp; Publish Course</h3>
@@ -522,7 +524,7 @@ export function CoursesView({
                 </p>
               </div>
               <span
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold ${
+                className={`inline-flex self-start sm:self-center items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold ${
                   activeCourse.published
                     ? 'bg-[#EAF3EC] text-[#1F5A3A]'
                     : 'bg-[#FEF8EA] text-[#8A5D14]'
@@ -537,7 +539,7 @@ export function CoursesView({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
               <div className="p-4 rounded-2xl bg-white border border-[#E6DFCC]">
                 <span className="text-[10px] font-bold uppercase text-[#6B7A70] block">Chapters</span>
                 <span className="text-2xl font-black text-[#13321F] mt-1 block">
@@ -594,13 +596,13 @@ export function CoursesView({
                 &larr; Back to Content
               </button>
 
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
                 {activeCourse.published && (
                   <button
                     type="button"
                     onClick={() => handleTogglePublish(activeCourse, false)}
                     disabled={togglingId === activeCourse.id}
-                    className="admin-pill-btn px-5 py-2.5 rounded-full border border-[#DED5C5] bg-white text-xs font-bold text-[#6B7A70] hover:bg-amber-50 hover:text-amber-800 cursor-pointer disabled:opacity-50"
+                    className="admin-pill-btn flex-1 sm:flex-initial justify-center px-5 py-2.5 rounded-full border border-[#DED5C5] bg-white text-xs font-bold text-[#6B7A70] hover:bg-amber-50 hover:text-amber-800 cursor-pointer disabled:opacity-50"
                   >
                     Unpublish (Save Draft)
                   </button>
@@ -613,7 +615,7 @@ export function CoursesView({
                     closeWizard()
                   }}
                   disabled={togglingId === activeCourse.id}
-                  className="admin-pill-btn px-6 py-2.5 rounded-full bg-[#13321F] text-white text-xs font-bold hover:bg-[#1C4B3A] shadow-md flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="admin-pill-btn flex-1 sm:flex-initial justify-center px-6 py-2.5 rounded-full bg-[#13321F] text-white text-xs font-bold hover:bg-[#1C4B3A] shadow-md flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   <Globe className="size-4 text-[#E8A33D]" />
                   <span>{activeCourse.published ? 'Keep Published & Finish' : 'Publish Course Live'}</span>
@@ -643,7 +645,7 @@ export function CoursesView({
 
         <button
           onClick={openCreateWizard}
-          className="admin-pill-btn self-start sm:self-center h-11 px-5 rounded-full bg-[#13321F] text-white text-xs font-bold hover:bg-[#1C4B3A] shadow-md transition cursor-pointer flex items-center gap-2"
+          className="admin-pill-btn w-full sm:w-auto self-start sm:self-center h-11 px-5 rounded-full bg-[#13321F] text-white text-xs font-bold hover:bg-[#1C4B3A] shadow-md transition cursor-pointer flex items-center justify-center gap-2"
         >
           <Plus className="size-4 text-[#E8A33D]" />
           <span>Add New Course</span>
@@ -687,19 +689,32 @@ export function CoursesView({
               : 0
 
             return (
-              <div
+              <article
                 key={course.id}
-                className="admin-glass-card rounded-[26px] p-5 shadow-sm flex flex-col justify-between hover:-translate-y-1 hover:shadow-lg hover:border-[#13321F]/30 transition-all duration-200 border border-[#E6DFCC]"
+                className="group admin-glass-card rounded-[26px] overflow-hidden shadow-sm flex flex-col justify-between hover:-translate-y-1 hover:shadow-xl hover:border-[#13321F]/30 transition-all duration-200 border border-[#E6DFCC]"
               >
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-[#F8F4EA] text-[#13321F] border border-[#E6DFCC]">
-                      {course.eyebrow}
-                    </span>
+                  {/* Attractive 16:9 Cover Frontpage (click anywhere to open uploaded videos & PDFs) */}
+                  <div
+                    onClick={() => openEditWizard(course, 2)}
+                    className="relative h-40 sm:h-44 w-full overflow-hidden bg-[#13321F] cursor-pointer"
+                    title="Click to view & manage uploaded videos and PDFs"
+                  >
+                    <img
+                      src={course.image || '/image4.jpg'}
+                      alt={course.name}
+                      className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/30" />
 
-                    <div className="flex items-center gap-2">
+                    {/* Top Badges */}
+                    <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/95 text-[#13321F] shadow-xs truncate max-w-[45%]">
+                        {course.eyebrow}
+                      </span>
+
                       <span
-                        className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full ${
+                        className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full shadow-xs shrink-0 ${
                           course.published
                             ? 'bg-[#EAF3EC] text-[#1F5A3A]'
                             : 'bg-[#FEF8EA] text-[#8A5D14]'
@@ -712,108 +727,149 @@ export function CoursesView({
                         />
                         {course.published ? 'Published Live' : 'Draft'}
                       </span>
+                    </div>
 
-                      <button
-                        onClick={() => handleTogglePublish(course)}
-                        disabled={togglingId === course.id}
-                        className={`px-3 py-1 rounded-full text-[11px] font-bold border transition cursor-pointer disabled:opacity-50 ${
-                          course.published
-                            ? 'bg-white border-[#DED5C5] text-[#6B7A70] hover:bg-amber-50 hover:text-amber-800'
-                            : 'bg-[#13321F] border-[#13321F] text-white hover:bg-[#1C4B3A]'
-                        }`}
-                      >
-                        {togglingId === course.id ? (
-                          'Updating...'
-                        ) : course.published ? (
-                          <span className="inline-flex items-center gap-1">
-                            <EyeOff className="size-3" />
-                            Unpublish
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1">
-                            <Globe className="size-3 text-[#E8A33D]" />
-                            Publish
-                          </span>
-                        )}
-                      </button>
+                    {/* Bottom Quick Media Overlay */}
+                    <div className="absolute bottom-3 inset-x-3 flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 backdrop-blur-md border border-white/20 px-2.5 py-1 text-[10px] font-bold text-white">
+                        <Play className="size-3 text-[#E8A33D] fill-current" />
+                        <span>
+                          {videoCount > 0
+                            ? `${videoCount} Video${videoCount === 1 ? '' : 's'} Uploaded`
+                            : 'No Videos Yet'}
+                        </span>
+                      </span>
+
+                      {paidCount > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#E8A33D] px-2.5 py-1 text-[10px] font-black text-[#13321F] shadow-xs">
+                          <CreditCard className="size-3" />
+                          <span>{paidCount} Paid</span>
+                        </span>
+                      )}
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center gap-3.5">
-                    <div className="size-16 rounded-2xl overflow-hidden border border-[#E6DFCC] bg-[#F8F4EA] shrink-0">
-                      <img
-                        src={course.image || '/image4.jpg'}
-                        alt={course.name}
-                        className="size-full object-cover"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="text-lg sm:text-xl font-black text-[#13321F] leading-tight truncate">
+                  {/* Clean Course Details */}
+                  <div className="p-4 sm:p-5 pb-3">
+                    <div
+                      onClick={() => openEditWizard(course, 2)}
+                      className="cursor-pointer"
+                    >
+                      <h3 className="text-lg font-black text-[#13321F] leading-snug line-clamp-1 group-hover:text-[#1F5A3A] transition-colors">
                         {course.name}
                       </h3>
-                      <p className="text-xs font-semibold text-[#8A5D14] mt-0.5 truncate">
-                        {course.tag}
-                      </p>
+                      {course.tag && (
+                        <p className="text-xs font-semibold text-[#8A5D14] mt-0.5 line-clamp-1">
+                          {course.tag}
+                        </p>
+                      )}
                     </div>
-                  </div>
 
-                  {course.description && (
-                    <p className="text-xs text-[#6B7A70] mt-3 line-clamp-2 leading-relaxed">
-                      {course.description}
-                    </p>
-                  )}
-
-                  <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] font-bold text-[#13321F]">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E6DFCC]">
-                      <FolderOpen className="size-3 text-[#E8A33D]" />
-                      {(course.chapters || []).length} Chapters
-                    </span>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E6DFCC]">
-                      <Video className="size-3 text-[#13321F]" />
-                      {videoCount} Videos
-                    </span>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E6DFCC]">
-                      <FileText className="size-3 text-[#8A5D14]" />
-                      {pdfCount} PDFs
-                    </span>
-                    {paidCount > 0 && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EAF3EC] text-[#1F5A3A]">
-                        <CreditCard className="size-3" />
-                        {paidCount} Paid Link{paidCount === 1 ? '' : 's'}
-                      </span>
+                    {course.description && (
+                      <p className="text-xs text-[#6B7A70] mt-2 line-clamp-2 leading-relaxed">
+                        {course.description}
+                      </p>
                     )}
+
+                    {/* Clean 3-Column Metrics Strip */}
+                    <div className="mt-4 grid grid-cols-3 divide-x divide-[#E6DFCC] rounded-2xl bg-[#FAF7F0] border border-[#E6DFCC]/80 py-2.5 text-center">
+                      <div className="px-1">
+                        <span className="block text-sm font-black text-[#13321F]">
+                          {(course.chapters || []).length}
+                        </span>
+                        <span className="inline-flex items-center justify-center gap-1 text-[10px] font-bold text-[#6B7A70]">
+                          <FolderOpen className="size-2.5 text-[#E8A33D]" />
+                          Chapters
+                        </span>
+                      </div>
+                      <div className="px-1">
+                        <span className="block text-sm font-black text-[#13321F]">
+                          {videoCount}
+                        </span>
+                        <span className="inline-flex items-center justify-center gap-1 text-[10px] font-bold text-[#6B7A70]">
+                          <Video className="size-2.5 text-[#13321F]" />
+                          Videos
+                        </span>
+                      </div>
+                      <div className="px-1">
+                        <span className="block text-sm font-black text-[#13321F]">
+                          {pdfCount}
+                        </span>
+                        <span className="inline-flex items-center justify-center gap-1 text-[10px] font-bold text-[#6B7A70]">
+                          <FileText className="size-2.5 text-[#8A5D14]" />
+                          PDFs
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-[#E6DFCC]/70 flex flex-wrap items-center justify-between gap-2">
+                {/* Clean Responsive Footer Controls */}
+                <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-3 border-t border-[#E6DFCC]/70 space-y-2">
                   <button
                     onClick={() => openEditWizard(course, 2)}
-                    className="admin-pill-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#13321F] text-white text-xs font-bold hover:bg-[#1C4B3A] shadow-xs transition cursor-pointer"
+                    className="w-full h-10 inline-flex items-center justify-center gap-2 px-4 rounded-full bg-[#13321F] text-white text-xs font-bold hover:bg-[#1C4B3A] shadow-xs transition cursor-pointer whitespace-nowrap"
                   >
-                    <FolderOpen className="size-3.5 text-[#E8A33D]" />
-                    <span>Upload Videos &amp; PDFs</span>
+                    <Video className="size-3.5 text-[#E8A33D]" />
+                    <span>Open Videos &amp; PDFs</span>
                   </button>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center justify-between gap-1.5">
                     <button
                       onClick={() => openEditWizard(course, 1)}
-                      className="admin-pill-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-[#E6DFCC] text-[#13321F] text-xs font-bold hover:bg-[#F8F4EA] transition cursor-pointer"
+                      className="flex-1 h-9 inline-flex items-center justify-center gap-1.5 px-3 rounded-full bg-white border border-[#E6DFCC] text-[#13321F] text-[11px] font-bold hover:bg-[#F8F4EA] transition cursor-pointer whitespace-nowrap"
                     >
                       <Edit className="size-3 text-[#8A5D14]" />
                       <span>Edit Info</span>
                     </button>
 
                     <button
+                      onClick={() => handleTogglePublish(course)}
+                      disabled={togglingId === course.id}
+                      className={`flex-1 h-9 inline-flex items-center justify-center gap-1 px-3 rounded-full text-[11px] font-bold border transition cursor-pointer disabled:opacity-50 whitespace-nowrap ${
+                        course.published
+                          ? 'bg-white border-[#DED5C5] text-[#6B7A70] hover:bg-amber-50 hover:text-amber-800'
+                          : 'bg-[#EAF3EC] border-[#2E9E6B]/30 text-[#1F5A3A] hover:bg-[#d8ebdd]'
+                      }`}
+                    >
+                      {togglingId === course.id ? (
+                        'Saving...'
+                      ) : course.published ? (
+                        <>
+                          <EyeOff className="size-3" />
+                          <span>Unpublish</span>
+                        </>
+                      ) : (
+                        <>
+                          <Globe className="size-3 text-[#2E9E6B]" />
+                          <span>Publish</span>
+                        </>
+                      )}
+                    </button>
+
+                    {course.published && (
+                      <a
+                        href={`/courses/${encodeURIComponent(course.id)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="size-9 rounded-full bg-white border border-[#E6DFCC] flex items-center justify-center text-[#13321F] hover:bg-[#F8F4EA] transition shrink-0"
+                        title="Open course on public website"
+                      >
+                        <ExternalLink className="size-3.5" />
+                      </a>
+                    )}
+
+                    <button
                       onClick={() => handleDeleteCourse(course)}
                       disabled={deletingId === course.id}
-                      className="size-8 rounded-full flex items-center justify-center text-rose-600 hover:bg-rose-50 transition cursor-pointer disabled:opacity-50"
+                      className="size-9 rounded-full bg-white border border-[#E6DFCC] flex items-center justify-center text-rose-600 hover:bg-rose-50 transition cursor-pointer disabled:opacity-50 shrink-0"
                       title="Delete course"
                     >
                       <Trash2 className="size-3.5" />
                     </button>
                   </div>
                 </div>
-              </div>
+              </article>
             )
           })}
         </div>

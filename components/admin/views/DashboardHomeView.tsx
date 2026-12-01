@@ -52,8 +52,8 @@ export function DashboardHomeView({
       {/* BENTO GRID ROW 1: Workspace Overview (8 cols) + Profile Summary (4 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch w-full">
         {/* 1. Clean Workspace Overview Card */}
-        <div className="lg:col-span-8 admin-glass-card rounded-[28px] p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden border border-[#E6DFCC]/70 shadow-sm">
-          <div className="flex items-center justify-between pb-4 border-b border-[#E6DFCC]/50">
+        <div className="lg:col-span-8 admin-glass-card rounded-[24px] sm:rounded-[28px] p-4 sm:p-8 flex flex-col justify-between relative overflow-hidden border border-[#E6DFCC]/70 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#E6DFCC]/50">
             <div className="flex items-center gap-2">
               <span className="size-2 rounded-full bg-[#E8A33D]" />
               <h3 className="text-xs font-black uppercase tracking-widest text-[#6B7A70]">
@@ -82,7 +82,7 @@ export function DashboardHomeView({
 
             <button
               onClick={() => onNavigateTab('courses')}
-              className="admin-pill-btn h-11 px-5 rounded-full bg-[#13321F] text-xs font-bold text-white hover:bg-[#1C4B3A] transition shadow-md self-start sm:self-center shrink-0 flex items-center gap-2 cursor-pointer"
+              className="admin-pill-btn w-full sm:w-auto h-11 px-5 rounded-full bg-[#13321F] text-xs font-bold text-white hover:bg-[#1C4B3A] transition shadow-md self-start sm:self-center shrink-0 flex items-center justify-center gap-2 cursor-pointer"
             >
               <Plus className="size-4 text-[#E8A33D]" />
               <span>{stats.totalCoursesCount === 0 ? 'Create Course' : 'Manage Courses'}</span>
