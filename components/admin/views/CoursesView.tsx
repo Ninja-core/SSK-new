@@ -21,7 +21,6 @@ import {
   Check,
   CreditCard,
   Upload,
-  ExternalLink,
   Play,
 } from 'lucide-react'
 
@@ -806,13 +805,27 @@ export function CoursesView({
 
                 {/* Clean Responsive Footer Controls */}
                 <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-3 border-t border-[#E6DFCC]/70 space-y-2">
-                  <button
-                    onClick={() => openEditWizard(course, 2)}
-                    className="w-full h-10 inline-flex items-center justify-center gap-2 px-4 rounded-full bg-[#13321F] text-white text-xs font-bold hover:bg-[#1C4B3A] shadow-xs transition cursor-pointer whitespace-nowrap"
-                  >
-                    <Video className="size-3.5 text-[#E8A33D]" />
-                    <span>Open Videos &amp; PDFs</span>
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => openEditWizard(course, 2)}
+                      className="flex-1 h-10 inline-flex items-center justify-center gap-2 px-4 rounded-full bg-[#13321F] text-white text-xs font-bold hover:bg-[#1C4B3A] shadow-xs transition cursor-pointer whitespace-nowrap"
+                    >
+                      <Video className="size-3.5 text-[#E8A33D]" />
+                      <span>Upload Videos &amp; PDFs</span>
+                    </button>
+
+                    <a
+                      href={`/courses/${encodeURIComponent(course.id)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="h-10 px-3.5 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-bold shadow-sm inline-flex items-center justify-center gap-1.5 transition shrink-0 whitespace-nowrap active:scale-95"
+                      title="Open course & watch uploaded content"
+                      aria-label={`Open ${course.name} and watch uploaded content`}
+                    >
+                      <span>Watch</span>
+                      <ArrowRight className="size-4" />
+                    </a>
+                  </div>
 
                   <div className="flex items-center justify-between gap-1.5">
                     <button
@@ -846,18 +859,6 @@ export function CoursesView({
                         </>
                       )}
                     </button>
-
-                    {course.published && (
-                      <a
-                        href={`/courses/${encodeURIComponent(course.id)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="size-9 rounded-full bg-white border border-[#E6DFCC] flex items-center justify-center text-[#13321F] hover:bg-[#F8F4EA] transition shrink-0"
-                        title="Open course on public website"
-                      >
-                        <ExternalLink className="size-3.5" />
-                      </a>
-                    )}
 
                     <button
                       onClick={() => handleDeleteCourse(course)}
